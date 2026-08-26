@@ -1,0 +1,180 @@
+# One L3 VNET, three site IRBs (anycast per site, routed between sites).
+# NS: clab-3-site-bl-spine
+# Clients: site-1 172.16.11.0/24, site-2 172.16.12.0/24, site-3 172.16.13.0/24 (.254 GW)
+# VLAN selectors: even-leaf e1-5 (single-home) + LAG CRs in edge-mh-lags.yaml
+#   (do not label LAG-member physical ports).
+# VirtualNetwork Degraded with A/S (SingleActive) LAG is a known EDA issue;
+# dataplane OK. Fix in 26.8.1 — do not treat as a lab misconfig.
+---
+apiVersion: services.eda.nokia.com/v2
+kind: VirtualNetwork
+metadata:
+  name: vnet-1
+  namespace: clab-3-site-bl-spine
+spec:
+  bridgeDomains:
+    - name: bd-1
+      spec:
+        encapOptions:
+          vxlan:
+            tunnelIndexPool: tunnel-index-pool
+            vniPool: vni-pool
+        eviPool: evi-pool
+        macLearning:
+          agingTimeSeconds: 300
+          enabled: true
+        macLimit: 2000
+        type: EVPNVXLAN
+    - name: bd-2
+      spec:
+        encapOptions:
+          vxlan:
+            tunnelIndexPool: tunnel-index-pool
+            vniPool: vni-pool
+        eviPool: evi-pool
+        macLearning:
+          agingTimeSeconds: 300
+          enabled: true
+        macLimit: 2000
+        type: EVPNVXLAN
+    - name: bd-3
+      spec:
+        encapOptions:
+          vxlan:
+            tunnelIndexPool: tunnel-index-pool
+            vniPool: vni-pool
+        eviPool: evi-pool
+        macLearning:
+          agingTimeSeconds: 300
+          enabled: true
+        macLimit: 2000
+        type: EVPNVXLAN
+  bridgeInterfaces: []
+  irbInterfaces:
+    - name: irb-1
+      spec:
+        bridgeDomain: bd-1
+        evpnRouteAdvertisementType:
+          arpDynamic: true
+          arpStatic: true
+          ndDynamic: true
+          ndStatic: true
+        hostRoutePopulate:
+          dynamic:
+            populate: true
+          evpn:
+            datapathProgramming: true
+            populate: false
+          static:
+            populate: true
+        ipAddresses:
+          - ipv4Address:
+              anycast: true
+              ipPrefix: 172.16.11.254/24
+              primary: true
+        ipMTU: 1500
+        ipv4:
+          arpTimeoutSeconds: 14400
+          learnUnsolicitedARP: Disabled
+        l3ProxyARPND:
+          proxyARP: true
+          proxyND: true
+        router: router-1
+    - name: irb-2
+      spec:
+        bridgeDomain: bd-2
+        evpnRouteAdvertisementType:
+          arpDynamic: true
+          arpStatic: true
+          ndDynamic: true
+          ndStatic: true
+        hostRoutePopulate:
+          dynamic:
+            populate: true
+          evpn:
+            datapathProgramming: true
+            populate: false
+          static:
+            populate: true
+        ipAddresses:
+          - ipv4Address:
+              anycast: true
+              ipPrefix: 172.16.12.254/24
+              primary: true
+        ipMTU: 1500
+        ipv4:
+          arpTimeoutSeconds: 14400
+          learnUnsolicitedARP: Disabled
+        l3ProxyARPND:
+          proxyARP: true
+          proxyND: true
+        router: router-1
+    - name: irb-3
+      spec:
+        bridgeDomain: bd-3
+        evpnRouteAdvertisementType:
+          arpDynamic: true
+          arpStatic: true
+          ndDynamic: true
+          ndStatic: true
+        hostRoutePopulate:
+          dynamic:
+            populate: true
+          evpn:
+            datapathProgramming: true
+            populate: false
+          static:
+            populate: true
+        ipAddresses:
+          - ipv4Address:
+              anycast: true
+              ipPrefix: 172.16.13.254/24
+              primary: true
+        ipMTU: 1500
+        ipv4:
+          arpTimeoutSeconds: 14400
+          learnUnsolicitedARP: Disabled
+        l3ProxyARPND:
+          proxyARP: true
+          proxyND: true
+        router: router-1
+  routedInterfaces: []
+  routers:
+    - name: router-1
+      spec:
+        bgp:
+          autonomousSystem: 65001
+          ebgpPreference: 170
+          enabled: true
+          ibgpPreference: 170
+          ipv4Unicast:
+            enabled: true
+          minWaitToAdvertiseSeconds: 0
+          rapidWithdrawl: true
+          waitForFIBInstall: false
+        encapOptions:
+          vxlan:
+            tunnelIndexPool: tunnel-index-pool
+            vniPool: vni-pool
+        eviPool: evi-pool
+        routerID: 1.1.1.1
+        type: EVPNVXLAN
+  vlans:
+    - name: vlan-null-bd-1
+      spec:
+        bridgeDomain: bd-1
+        interfaceSelectors:
+          - eda.nokia.com/vnet-1=vlan-bd-1
+        vlanID: "null"
+    - name: vlan-null-bd-2
+      spec:
+        bridgeDomain: bd-2
+        interfaceSelectors:
+          - eda.nokia.com/vnet-1=vlan-bd-2
+        vlanID: "null"
+    - name: vlan-null-bd-3
+      spec:
+        bridgeDomain: bd-3
+        interfaceSelectors:
+          - eda.nokia.com/vnet-1=vlan-bd-3
+        vlanID: "null"

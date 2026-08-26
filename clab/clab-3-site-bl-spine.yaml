@@ -1,0 +1,198 @@
+# clab-3-site-bl-spine.yaml
+# SNAPSHOT only — previous single-uplink / single-home wiring.
+# Live topology: clab-3-site-bl-spine-add-uplinks-add-dual-homes-hosts.yaml
+# k0r4 live file: /home/nokia/collapsed-bl-wan/clab-3-site-bl-spine-add-uplinks.yaml
+# Do not deploy this file unless reverting. Not a NetBox lab.
+# EDA/CLAB namespace: clab-3-site-bl-spine
+
+name: 3-site-bl-spine
+prefix: ""
+
+mgmt:
+  network: clab-3-site-bl-spine
+  ipv4-subnet: 172.55.10.0/24
+  ipv4-gw: 172.55.10.1
+
+topology:
+  kinds:
+    nokia_srlinux:
+      image: ghcr.io/nokia/srlinux:26.7.1
+    nokia_srsim:
+      image: registry.srlinux.dev/pub/nokia_srsim:26.3.R1
+      license: /home/nokia/darren/license/license.key
+    linux:
+      image: ghcr.io/hellt/network-multitool
+
+  nodes:
+    ##### Site 1 — 7220 D5 borderleafs #####
+    leaf-1-site-1:
+      kind: nokia_srlinux
+      type: ixr-d5
+      mgmt-ipv4: 172.55.10.101
+    leaf-2-site-1:
+      kind: nokia_srlinux
+      type: ixr-d5
+      mgmt-ipv4: 172.55.10.102
+
+    ##### Site 2 — 7220 D5 borderleafs #####
+    leaf-3-site-2:
+      kind: nokia_srlinux
+      type: ixr-d5
+      mgmt-ipv4: 172.55.10.103
+    leaf-4-site-2:
+      kind: nokia_srlinux
+      type: ixr-d5
+      mgmt-ipv4: 172.55.10.104
+
+    ##### Site 3 — 7220 D5 borderleafs #####
+    leaf-5-site-3:
+      kind: nokia_srlinux
+      type: ixr-d5
+      mgmt-ipv4: 172.55.10.105
+    leaf-6-site-3:
+      kind: nokia_srlinux
+      type: ixr-d5
+      mgmt-ipv4: 172.55.10.106
+
+    ##### Site 1 — SR-1 spines #####
+    spine-1-site-1:
+      kind: nokia_srsim
+      type: sr-1
+      mgmt-ipv4: 172.55.10.201
+      env:
+        NOKIA_SROS_MDA_1: me12-100gb-qsfp28
+        NOKIA_SROS_MDA_2: me12-100gb-qsfp28
+    spine-2-site-1:
+      kind: nokia_srsim
+      type: sr-1
+      mgmt-ipv4: 172.55.10.202
+      env:
+        NOKIA_SROS_MDA_1: me12-100gb-qsfp28
+        NOKIA_SROS_MDA_2: me12-100gb-qsfp28
+
+    ##### Site 2 — SR-1 spines #####
+    spine-3-site-2:
+      kind: nokia_srsim
+      type: sr-1
+      mgmt-ipv4: 172.55.10.203
+      env:
+        NOKIA_SROS_MDA_1: me12-100gb-qsfp28
+        NOKIA_SROS_MDA_2: me12-100gb-qsfp28
+    spine-4-site-2:
+      kind: nokia_srsim
+      type: sr-1
+      mgmt-ipv4: 172.55.10.204
+      env:
+        NOKIA_SROS_MDA_1: me12-100gb-qsfp28
+        NOKIA_SROS_MDA_2: me12-100gb-qsfp28
+
+    ##### Site 3 — SR-1 spines #####
+    spine-5-site-3:
+      kind: nokia_srsim
+      type: sr-1
+      mgmt-ipv4: 172.55.10.205
+      env:
+        NOKIA_SROS_MDA_1: me12-100gb-qsfp28
+        NOKIA_SROS_MDA_2: me12-100gb-qsfp28
+    spine-6-site-3:
+      kind: nokia_srsim
+      type: sr-1
+      mgmt-ipv4: 172.55.10.206
+      env:
+        NOKIA_SROS_MDA_1: me12-100gb-qsfp28
+        NOKIA_SROS_MDA_2: me12-100gb-qsfp28
+
+    ##### One client per D5 (edge) #####
+    client-1-site-1:
+      kind: linux
+      mgmt-ipv4: 172.55.10.11
+      exec:
+        - ip address add 172.16.11.1/24 dev eth1
+        # mgmt already owns default via 172.55.10.1; do not add default via IRB
+        - ip route add 172.16.0.0/16 via 172.16.11.254 || true
+    client-2-site-1:
+      kind: linux
+      mgmt-ipv4: 172.55.10.12
+      exec:
+        - ip address add 172.16.11.2/24 dev eth1
+        - ip route add 172.16.0.0/16 via 172.16.11.254 || true
+    client-3-site-2:
+      kind: linux
+      mgmt-ipv4: 172.55.10.13
+      exec:
+        - ip address add 172.16.12.1/24 dev eth1
+        - ip route add 172.16.0.0/16 via 172.16.12.254 || true
+    client-4-site-2:
+      kind: linux
+      mgmt-ipv4: 172.55.10.14
+      exec:
+        - ip address add 172.16.12.2/24 dev eth1
+        - ip route add 172.16.0.0/16 via 172.16.12.254 || true
+    client-5-site-3:
+      kind: linux
+      mgmt-ipv4: 172.55.10.15
+      exec:
+        - ip address add 172.16.13.1/24 dev eth1
+        - ip route add 172.16.0.0/16 via 172.16.13.254 || true
+    client-6-site-3:
+      kind: linux
+      mgmt-ipv4: 172.55.10.16
+      exec:
+        - ip address add 172.16.13.2/24 dev eth1
+        - ip route add 172.16.0.0/16 via 172.16.13.254 || true
+
+  links:
+
+    ##### Site 2 D5 ↔ both Site 2 WAN (full 2x2) #####
+    - endpoints: ["leaf-3-site-2:e1-1", "spine-3-site-2:1/1/c1/1"]
+    - endpoints: ["leaf-3-site-2:e1-2", "spine-4-site-2:1/1/c1/1"]
+    - endpoints: ["leaf-4-site-2:e1-1", "spine-3-site-2:1/1/c2/1"]
+    - endpoints: ["leaf-4-site-2:e1-2", "spine-4-site-2:1/1/c2/1"]
+
+    ##### Site 2 WAN pair #####
+    - endpoints: ["spine-3-site-2:1/1/c3/1", "spine-4-site-2:1/1/c3/1"]
+
+    ##### WAN ISL site-2 ↔ site-1 (full 2x2) #####
+    - endpoints: ["spine-3-site-2:1/1/c5/1", "spine-1-site-1:1/1/c5/1"]
+    - endpoints: ["spine-3-site-2:1/1/c6/1", "spine-2-site-1:1/1/c5/1"]
+    - endpoints: ["spine-4-site-2:1/1/c5/1", "spine-2-site-1:1/1/c6/1"]
+    - endpoints: ["spine-4-site-2:1/1/c6/1", "spine-1-site-1:1/1/c6/1"]
+
+    ##### WAN ISL site-3 ↔ site-1 (full 2x2) #####
+    - endpoints: ["spine-5-site-3:1/1/c5/1", "spine-1-site-1:1/1/c7/1"]
+    - endpoints: ["spine-5-site-3:1/1/c6/1", "spine-2-site-1:1/1/c7/1"]
+    - endpoints: ["spine-6-site-3:1/1/c5/1", "spine-2-site-1:1/1/c8/1"]
+    - endpoints: ["spine-6-site-3:1/1/c6/1", "spine-1-site-1:1/1/c8/1"]
+
+    ##### WAN ISL site-3 ↔ site-2 (full 2x2) #####
+    - endpoints: ["spine-5-site-3:1/1/c7/1", "spine-3-site-2:1/1/c7/1"]
+    - endpoints: ["spine-5-site-3:1/1/c8/1", "spine-4-site-2:1/1/c7/1"]
+    - endpoints: ["spine-6-site-3:1/1/c7/1", "spine-4-site-2:1/1/c8/1"]
+    - endpoints: ["spine-6-site-3:1/1/c8/1", "spine-3-site-2:1/1/c8/1"]
+
+    ##### Site 1 WAN pair #####
+    - endpoints: ["spine-1-site-1:1/1/c3/1", "spine-2-site-1:1/1/c3/1"]
+
+    ##### Site 1 D5 ↔ both Site 1 WAN (full 2x2) #####
+    - endpoints: ["leaf-1-site-1:e1-1", "spine-1-site-1:1/1/c1/1"]
+    - endpoints: ["leaf-1-site-1:e1-2", "spine-2-site-1:1/1/c1/1"]
+    - endpoints: ["leaf-2-site-1:e1-1", "spine-1-site-1:1/1/c2/1"]
+    - endpoints: ["leaf-2-site-1:e1-2", "spine-2-site-1:1/1/c2/1"]
+
+
+    ##### Site 3 D5 ↔ both Site 3 WAN (full 2x2) #####
+    - endpoints: ["leaf-5-site-3:e1-1", "spine-5-site-3:1/1/c1/1"]
+    - endpoints: ["leaf-5-site-3:e1-2", "spine-6-site-3:1/1/c1/1"]
+    - endpoints: ["leaf-6-site-3:e1-1", "spine-5-site-3:1/1/c2/1"]
+    - endpoints: ["leaf-6-site-3:e1-2", "spine-6-site-3:1/1/c2/1"]
+
+    ##### Site 3 WAN pair #####
+    - endpoints: ["spine-5-site-3:1/1/c3/1", "spine-6-site-3:1/1/c3/1"]
+
+    ##### Edge / clients (one per D5) #####
+    - endpoints: ["client-1-site-1:eth1", "leaf-1-site-1:e1-5"]
+    - endpoints: ["client-2-site-1:eth1", "leaf-2-site-1:e1-5"]
+    - endpoints: ["client-3-site-2:eth1", "leaf-3-site-2:e1-5"]
+    - endpoints: ["client-4-site-2:eth1", "leaf-4-site-2:e1-5"]
+    - endpoints: ["client-5-site-3:eth1", "leaf-5-site-3:e1-5"]
+    - endpoints: ["client-6-site-3:eth1", "leaf-6-site-3:e1-5"]

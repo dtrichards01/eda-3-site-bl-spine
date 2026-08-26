@@ -1,0 +1,133 @@
+# Option 2 — three site Fabrics only (local RR). No 4th / WAN Fabric.
+# Overlay AS 65500. Cluster ID unique per site. No RIC.
+# WAN TopoLinks use isl=wan-interSwitch as identification and are NOT
+# selected here. Cross-site underlay is standalone ISL CRs (same label)
+# plus DefaultBGPGroup bgpgroup-ebgp-wan-interswitch.
+
+# EDA selector lists are OR across items; comma-separated labels on one
+# item are AND (see eda-dci-lab pod fabrics: role=leaf,fabric=pod-1).
+#
+# Prerequisites:
+#   1. TopoNode labels eda.nokia.com/site=site-1|site-2|site-3
+#   2. Intra-site TopoLinks labeled site=site-N; WAN has isl=wan-interSwitch
+#      (identification only — site Fabric CRs do not select it)
+#   3. WAN underlay (eBGP between per-site spine ASNs) before RR-RR EVPN
+#   4. Spine-spine iBGP EVPN is a later BGP Peer CR — not in Fabric
+#   5. No RIC / DCI — design choice
+---
+apiVersion: fabrics.eda.nokia.com/v1
+kind: Fabric
+metadata:
+  name: fabric-site-1
+  namespace: clab-3-site-bl-spine
+spec:
+  borderLeafs:
+    borderLeafNodeSelectors:
+      - eda.nokia.com/role=borderleaf,eda.nokia.com/site=site-1
+  spines:
+    spineNodeSelectors:
+      - eda.nokia.com/role=spine,eda.nokia.com/site=site-1
+  interSwitchLinks:
+    ipMTU: 1500
+    linkSelectors:
+      - eda.nokia.com/role=interSwitch,eda.nokia.com/site=site-1
+    unnumbered: IPv6
+  systemPoolIPv4: systemipv4-pool
+  underlayProtocol:
+    bfd:
+      enabled: true
+      desiredMinTransmitIntMs: 1000
+      requiredMinReceiveIntMs: 1000
+      requiredMinEchoReceiveIntMs: 1000
+      detectionMultiplier: 3
+    bgp:
+      asnPool: asn-pool
+    protocols:
+      - EBGP
+  overlayProtocol:
+    protocol: IBGP
+    bgp:
+      autonomousSystem: 65500
+      clusterID: 10.0.0.1
+      rrNodeSelectors:
+        - eda.nokia.com/role=spine,eda.nokia.com/site=site-1
+      rrClientNodeSelectors:
+        - eda.nokia.com/role=borderleaf,eda.nokia.com/site=site-1
+---
+apiVersion: fabrics.eda.nokia.com/v1
+kind: Fabric
+metadata:
+  name: fabric-site-2
+  namespace: clab-3-site-bl-spine
+spec:
+  borderLeafs:
+    borderLeafNodeSelectors:
+      - eda.nokia.com/role=borderleaf,eda.nokia.com/site=site-2
+  spines:
+    spineNodeSelectors:
+      - eda.nokia.com/role=spine,eda.nokia.com/site=site-2
+  interSwitchLinks:
+    ipMTU: 1500
+    linkSelectors:
+      - eda.nokia.com/role=interSwitch,eda.nokia.com/site=site-2
+    unnumbered: IPv6
+  systemPoolIPv4: systemipv4-pool
+  underlayProtocol:
+    bfd:
+      enabled: true
+      desiredMinTransmitIntMs: 1000
+      requiredMinReceiveIntMs: 1000
+      requiredMinEchoReceiveIntMs: 1000
+      detectionMultiplier: 3
+    bgp:
+      asnPool: asn-pool
+    protocols:
+      - EBGP
+  overlayProtocol:
+    protocol: IBGP
+    bgp:
+      autonomousSystem: 65500
+      clusterID: 10.0.0.2
+      rrNodeSelectors:
+        - eda.nokia.com/role=spine,eda.nokia.com/site=site-2
+      rrClientNodeSelectors:
+        - eda.nokia.com/role=borderleaf,eda.nokia.com/site=site-2
+---
+apiVersion: fabrics.eda.nokia.com/v1
+kind: Fabric
+metadata:
+  name: fabric-site-3
+  namespace: clab-3-site-bl-spine
+spec:
+  borderLeafs:
+    borderLeafNodeSelectors:
+      - eda.nokia.com/role=borderleaf,eda.nokia.com/site=site-3
+  spines:
+    spineNodeSelectors:
+      - eda.nokia.com/role=spine,eda.nokia.com/site=site-3
+  interSwitchLinks:
+    ipMTU: 1500
+    linkSelectors:
+      - eda.nokia.com/role=interSwitch,eda.nokia.com/site=site-3
+    unnumbered: IPv6
+  systemPoolIPv4: systemipv4-pool
+  underlayProtocol:
+    bfd:
+      enabled: true
+      desiredMinTransmitIntMs: 1000
+      requiredMinReceiveIntMs: 1000
+      requiredMinEchoReceiveIntMs: 1000
+      detectionMultiplier: 3
+    bgp:
+      asnPool: asn-pool
+    protocols:
+      - EBGP
+  overlayProtocol:
+    protocol: IBGP
+    bgp:
+      autonomousSystem: 65500
+      clusterID: 10.0.0.3
+      rrNodeSelectors:
+        - eda.nokia.com/role=spine,eda.nokia.com/site=site-3
+      rrClientNodeSelectors:
+        - eda.nokia.com/role=borderleaf,eda.nokia.com/site=site-3

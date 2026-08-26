@@ -1,0 +1,41 @@
+# Option 4 — one Fabric, eBGP UL+OL, no spine role.
+# SRL D5s = leaf (eda.nokia.com/role=leaf).
+# SROS SR-1s = borderleaf (eda.nokia.com/role=wan).
+# ISLs: wanEdge = leaf–SROS, wanCore = SROS–SROS (intra-site c3/c4 + WAN).
+# Third-party pattern used role=leaf / role=wan / role=wanEdge / role=wanCore;
+# this lab keeps the eda.nokia.com/role prefix used by existing CRs.
+# ipMTU 1500 (CLAB), not 9000. No Configlet. No iBGP RR.
+apiVersion: fabrics.eda.nokia.com/v1
+kind: Fabric
+metadata:
+  name: fabric-option4-bl-wan
+  namespace: clab-3-site-bl-spine
+  labels:
+    lab: option4
+spec:
+  borderLeafs:
+    borderLeafNodeSelectors:
+      - eda.nokia.com/role=wan
+  leafs:
+    leafNodeSelectors:
+      - eda.nokia.com/role=leaf
+  interSwitchLinks:
+    ipMTU: 1500
+    linkSelectors:
+      - eda.nokia.com/role=wanEdge
+      - eda.nokia.com/role=wanCore
+    unnumbered: IPv6
+  systemPoolIPv4: systemipv4-pool
+  underlayProtocol:
+    bfd:
+      enabled: true
+      desiredMinTransmitIntMs: 1000
+      requiredMinReceiveIntMs: 1000
+      requiredMinEchoReceiveIntMs: 1000
+      detectionMultiplier: 3
+    bgp:
+      asnPool: asn-pool
+    protocols:
+      - EBGP
+  overlayProtocol:
+    protocol: EBGP

@@ -1,0 +1,14 @@
+# CLAB runtime
+clab-*/
+*.log
+
+# Secrets / licenses
+*.key
+*.pem
+license*
+*.txt.bak
+
+# Editor
+.DS_Store
+Thumbs.db
+*.swp

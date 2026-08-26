@@ -1,0 +1,24 @@
+# Follow-up if inter-as-vpn alone is not enough on same-AS Internal spine–spine.
+# MD-CLI/YANG leaf is rr-vpn-forwarding (classic CLI: enable-rr-vpn-forwarding).
+# Confirmed on 26.3.R1: enable-rr-vpn-forwarding is Unknown element (MGMT_CORE #2201).
+# EDA spine eBGP-OL template already sets inter-as-vpn true; this is the Internal/RR counterpart.
+apiVersion: config.eda.nokia.com/v1
+kind: Configlet
+metadata:
+  name: sros-evpn-rr-vpn-fwd
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/platform: sros
+    eda.nokia.com/purpose: evpn-rr-vpn-forwarding
+spec:
+  operatingSystem: sros
+  priority: 21
+  endpointSelectors:
+    - eda.nokia.com/role=spine
+  configs:
+    - path: .configure.router{.router-name=="Base"}.bgp
+      operation: Update
+      config: |
+        {
+          "rr-vpn-forwarding": true
+        }

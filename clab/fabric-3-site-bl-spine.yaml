@@ -1,0 +1,41 @@
+# 3-site fabric: eBGP underlay, iBGP overlay
+# Spines = EVPN RRs, D5 borderleafs = RR clients (one overlay AS).
+# EDA peers each client to all selected RRs (not strictly per-site pair).
+apiVersion: fabrics.eda.nokia.com/v1
+kind: Fabric
+metadata:
+  name: 3-site-bl-spine
+  namespace: clab-3-site-bl-spine
+spec:
+  borderLeafs:
+    borderLeafNodeSelectors:
+      - eda.nokia.com/role=borderleaf
+  spines:
+    spineNodeSelectors:
+      - eda.nokia.com/role=spine
+  interSwitchLinks:
+    ipMTU: 1500
+    linkSelectors:
+      - eda.nokia.com/role=interSwitch
+    unnumbered: IPv6
+  systemPoolIPv4: systemipv4-pool
+  underlayProtocol:
+    bfd:
+      enabled: true
+      desiredMinTransmitIntMs: 1000
+      requiredMinReceiveIntMs: 1000
+      requiredMinEchoReceiveIntMs: 1000
+      detectionMultiplier: 3
+    bgp:
+      asnPool: asn-pool
+    protocols:
+      - EBGP
+  overlayProtocol:
+    protocol: IBGP
+    bgp:
+      autonomousSystem: 65500
+      clusterID: 10.0.0.1
+      rrNodeSelectors:
+        - eda.nokia.com/role=spine
+      rrClientNodeSelectors:
+        - eda.nokia.com/role=borderleaf

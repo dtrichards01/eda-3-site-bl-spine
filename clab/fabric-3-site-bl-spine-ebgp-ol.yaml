@@ -1,0 +1,35 @@
+# Option 3: one Fabric, eBGP underlay AND eBGP overlay (EVPN on the same ISL sessions).
+# Apply clab/configlet-sros-evpn-nh-unchanged.yaml after this Fabric is Up.
+# Configlet does not keep D5 VTEP on SROS 26.3.R1 — fail matrix did not pass.
+# Option 1 iBGP snapshot remains clab/fabric-3-site-bl-spine.yaml.
+apiVersion: fabrics.eda.nokia.com/v1
+kind: Fabric
+metadata:
+  name: 3-site-bl-spine
+  namespace: clab-3-site-bl-spine
+spec:
+  borderLeafs:
+    borderLeafNodeSelectors:
+      - eda.nokia.com/role=borderleaf
+  spines:
+    spineNodeSelectors:
+      - eda.nokia.com/role=spine
+  interSwitchLinks:
+    ipMTU: 1500
+    linkSelectors:
+      - eda.nokia.com/role=interSwitch
+    unnumbered: IPv6
+  systemPoolIPv4: systemipv4-pool
+  underlayProtocol:
+    bfd:
+      enabled: true
+      desiredMinTransmitIntMs: 1000
+      requiredMinReceiveIntMs: 1000
+      requiredMinEchoReceiveIntMs: 1000
+      detectionMultiplier: 3
+    bgp:
+      asnPool: asn-pool
+    protocols:
+      - EBGP
+  overlayProtocol:
+    protocol: EBGP

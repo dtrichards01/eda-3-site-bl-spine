@@ -1,0 +1,119 @@
+# ESI LAG edges for dual-homed clients. NS: clab-3-site-bl-spine
+# client-1 / client-5: AllActive  (host bond 802.3ad)
+# client-3:            SingleActive / A/S (host active-backup; ES mode single-active)
+# vnet-1 Degraded from the A/S LAG standby member is a known EDA issue (26.8.1).
+# Single-home client-2/4/6 stay on physical Null e1-5 (not in these LAGs).
+#
+# LAG members must not keep standalone Interface CRs (connector created them).
+---
+apiVersion: interfaces.eda.nokia.com/v1
+kind: Interface
+metadata:
+  name: lag-client-1-site-1
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/role: edge
+    eda.nokia.com/vnet-1: vlan-bd-1
+spec:
+  description: MH all-active site-1 — client-1-site-1 (leaf-1 e1-5 + leaf-2 e1-6)
+  enabled: true
+  encapType: Null
+  ethernet:
+    stormControl:
+      enabled: false
+  lldp: true
+  type: LAG
+  lag:
+    type: LACP
+    minLinks: 1
+    multihoming:
+      mode: AllActive
+      preferredActiveNode: leaf-1-site-1
+      revertive: true
+    lacp:
+      mode: Active
+      interval: Fast
+      systemPriority: 32768
+  members:
+    - enabled: true
+      interface: ethernet-1-5
+      lacpPortPriority: 32768
+      node: leaf-1-site-1
+    - enabled: true
+      interface: ethernet-1-6
+      lacpPortPriority: 32768
+      node: leaf-2-site-1
+---
+apiVersion: interfaces.eda.nokia.com/v1
+kind: Interface
+metadata:
+  name: lag-client-3-site-2
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/role: edge
+    eda.nokia.com/vnet-1: vlan-bd-2
+spec:
+  description: MH single-active site-2 — client-3-site-2 (leaf-3 e1-5 + leaf-4 e1-6)
+  enabled: true
+  encapType: Null
+  ethernet:
+    stormControl:
+      enabled: false
+  lldp: true
+  type: LAG
+  lag:
+    # Static: host is active-backup (no LACP). LACP + both members up black-holes
+    # traffic hashed to the non-DF leaf.
+    type: Static
+    minLinks: 1
+    multihoming:
+      mode: SingleActive
+      preferredActiveNode: leaf-3-site-2
+      revertive: true
+  members:
+    - enabled: true
+      interface: ethernet-1-5
+      lacpPortPriority: 32768
+      node: leaf-3-site-2
+    - enabled: true
+      interface: ethernet-1-6
+      lacpPortPriority: 32768
+      node: leaf-4-site-2
+---
+apiVersion: interfaces.eda.nokia.com/v1
+kind: Interface
+metadata:
+  name: lag-client-5-site-3
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/role: edge
+    eda.nokia.com/vnet-1: vlan-bd-3
+spec:
+  description: MH all-active site-3 — client-5-site-3 (leaf-5 e1-5 + leaf-6 e1-6)
+  enabled: true
+  encapType: Null
+  ethernet:
+    stormControl:
+      enabled: false
+  lldp: true
+  type: LAG
+  lag:
+    type: LACP
+    minLinks: 1
+    multihoming:
+      mode: AllActive
+      preferredActiveNode: leaf-5-site-3
+      revertive: true
+    lacp:
+      mode: Active
+      interval: Fast
+      systemPriority: 32768
+  members:
+    - enabled: true
+      interface: ethernet-1-5
+      lacpPortPriority: 32768
+      node: leaf-5-site-3
+    - enabled: true
+      interface: ethernet-1-6
+      lacpPortPriority: 32768
+      node: leaf-6-site-3

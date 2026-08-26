@@ -1,0 +1,26 @@
+# WAN eBGP group for ISLs labeled eda.nokia.com/isl=wan-interSwitch.
+# ISL intent derives DefaultInterface + DefaultBGPPeer from this group
+# (spec.group is required; omitting it failed txn 887 with group=null).
+# Do not set localAS/peerAS here — those differ per site (105 / 101 / 103).
+# Do not enable EVPN on this group — overlay is RR–RR iBGP, not WAN ISL eBGP.
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPGroup
+metadata:
+  name: bgpgroup-ebgp-wan-interswitch
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/isl: wan-interSwitch
+spec:
+  bfd: true
+  exportPolicies:
+    - wan-interswitch-export
+  importPolicies:
+    - wan-interswitch-import
+  ipv4Unicast:
+    advertiseIPv6NextHops: true
+    enabled: true
+    receiveIPv6NextHops: true
+  ipv6Unicast:
+    enabled: true
+  l2VPNEVPN:
+    enabled: false

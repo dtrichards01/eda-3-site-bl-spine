@@ -1,0 +1,23 @@
+# Accept-all underlay for WAN eBGP ISLs (isl=wan-interSwitch).
+# Not a Fabric. EVPN is not on this group, so default Accept is safe.
+apiVersion: routingpolicies.eda.nokia.com/v1
+kind: Policy
+metadata:
+  name: wan-interswitch-export
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/isl: wan-interSwitch
+spec:
+  defaultAction:
+    policyResult: Accept
+---
+apiVersion: routingpolicies.eda.nokia.com/v1
+kind: Policy
+metadata:
+  name: wan-interswitch-import
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/isl: wan-interSwitch
+spec:
+  defaultAction:
+    policyResult: Accept

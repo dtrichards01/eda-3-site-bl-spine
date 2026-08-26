@@ -1,0 +1,261 @@
+# clab-3-site-bl-spine-add-uplinks-add-dual-homes-hosts.yaml
+# Variant / LIVE topology of the 3-site BL/spine lab.
+# Lives in Documents/eda-3-site-bl-spine (spine-layer inter-site; not NetBox).
+# Snapshot of old single-home wiring: clab/clab-3-site-bl-spine.yaml
+# k0r4 copy: /home/nokia/collapsed-bl-wan/clab-3-site-bl-spine-add-uplinks.yaml
+#
+# Adds vs master:
+#   - Two uplinks from each D5 to EACH local spine (4 leaf–spine links per D5)
+#   - Second intra-site spine–spine ISL (c3 + c4)
+#   - WAN unchanged: each spine has one link to each of the four remote spines
+#     (spine-1 → spine-3,4,5,6; same pattern for the others)
+#   - client-1 / client-5 dual-homed all-active (802.3ad LACP + EDA ESI LAG)
+#   - client-3 dual-homed single-active (active-backup + EDA ESI LAG Static)
+#   - client-2 / client-4 / client-6 still single-homed
+#
+# Lab name kept 3-site-bl-spine so a replace-deploy stays in NS clab-3-site-bl-spine.
+# Do not clab deploy from Windows; run on k0r4 when Darren is ready.
+#
+#   clab deploy -t clab-3-site-bl-spine-add-uplinks-add-dual-homes-hosts.yaml
+
+name: 3-site-bl-spine
+prefix: ""
+
+mgmt:
+  network: clab-3-site-bl-spine
+  ipv4-subnet: 172.55.10.0/24
+  ipv4-gw: 172.55.10.1
+
+topology:
+  kinds:
+    nokia_srlinux:
+      image: ghcr.io/nokia/srlinux:26.7.1
+    nokia_srsim:
+      image: registry.srlinux.dev/pub/nokia_srsim:26.3.R1
+      license: /home/nokia/darren/license/license.key
+    linux:
+      image: ghcr.io/hellt/network-multitool
+
+  nodes:
+    ##### Site 1 — 7220 D5 borderleafs #####
+    leaf-1-site-1:
+      kind: nokia_srlinux
+      type: ixr-d5
+      mgmt-ipv4: 172.55.10.101
+    leaf-2-site-1:
+      kind: nokia_srlinux
+      type: ixr-d5
+      mgmt-ipv4: 172.55.10.102
+
+    ##### Site 2 — 7220 D5 borderleafs #####
+    leaf-3-site-2:
+      kind: nokia_srlinux
+      type: ixr-d5
+      mgmt-ipv4: 172.55.10.103
+    leaf-4-site-2:
+      kind: nokia_srlinux
+      type: ixr-d5
+      mgmt-ipv4: 172.55.10.104
+
+    ##### Site 3 — 7220 D5 borderleafs #####
+    leaf-5-site-3:
+      kind: nokia_srlinux
+      type: ixr-d5
+      mgmt-ipv4: 172.55.10.105
+    leaf-6-site-3:
+      kind: nokia_srlinux
+      type: ixr-d5
+      mgmt-ipv4: 172.55.10.106
+
+    ##### Site 1 — SR-1 spines #####
+    spine-1-site-1:
+      kind: nokia_srsim
+      type: sr-1
+      mgmt-ipv4: 172.55.10.201
+      env:
+        NOKIA_SROS_MDA_1: me12-100gb-qsfp28
+        NOKIA_SROS_MDA_2: me12-100gb-qsfp28
+    spine-2-site-1:
+      kind: nokia_srsim
+      type: sr-1
+      mgmt-ipv4: 172.55.10.202
+      env:
+        NOKIA_SROS_MDA_1: me12-100gb-qsfp28
+        NOKIA_SROS_MDA_2: me12-100gb-qsfp28
+
+    ##### Site 2 — SR-1 spines #####
+    spine-3-site-2:
+      kind: nokia_srsim
+      type: sr-1
+      mgmt-ipv4: 172.55.10.203
+      env:
+        NOKIA_SROS_MDA_1: me12-100gb-qsfp28
+        NOKIA_SROS_MDA_2: me12-100gb-qsfp28
+    spine-4-site-2:
+      kind: nokia_srsim
+      type: sr-1
+      mgmt-ipv4: 172.55.10.204
+      env:
+        NOKIA_SROS_MDA_1: me12-100gb-qsfp28
+        NOKIA_SROS_MDA_2: me12-100gb-qsfp28
+
+    ##### Site 3 — SR-1 spines #####
+    spine-5-site-3:
+      kind: nokia_srsim
+      type: sr-1
+      mgmt-ipv4: 172.55.10.205
+      env:
+        NOKIA_SROS_MDA_1: me12-100gb-qsfp28
+        NOKIA_SROS_MDA_2: me12-100gb-qsfp28
+    spine-6-site-3:
+      kind: nokia_srsim
+      type: sr-1
+      mgmt-ipv4: 172.55.10.206
+      env:
+        NOKIA_SROS_MDA_1: me12-100gb-qsfp28
+        NOKIA_SROS_MDA_2: me12-100gb-qsfp28
+
+    ##### Clients: 1/3/5 dual-home (bond0), 2/4/6 single-home #####
+    # eth1 + eth2 are bond slaves; IP lives on bond0 (same /24, one GW).
+    client-1-site-1:
+      kind: linux
+      mgmt-ipv4: 172.55.10.11
+      exec:
+        - modprobe bonding || true
+        - ip link add bond0 type bond mode 802.3ad miimon 100 lacp_rate fast xmit_hash_policy layer3+4
+        - ip link set eth1 down
+        - ip link set eth2 down
+        - ip link set eth1 master bond0
+        - ip link set eth2 master bond0
+        - ip link set bond0 up
+        - ip link set eth1 up
+        - ip link set eth2 up
+        - ip address add 172.16.11.1/24 dev bond0
+        - ip route add 172.16.0.0/16 via 172.16.11.254 || true
+    client-2-site-1:
+      kind: linux
+      mgmt-ipv4: 172.55.10.12
+      exec:
+        - ip address add 172.16.11.2/24 dev eth1
+        - ip route add 172.16.0.0/16 via 172.16.11.254 || true
+    client-3-site-2:
+      kind: linux
+      mgmt-ipv4: 172.55.10.13
+      exec:
+        - modprobe bonding || true
+        - ip link add bond0 type bond mode active-backup miimon 100 primary eth1
+        - ip link set eth1 down
+        - ip link set eth2 down
+        - ip link set eth1 master bond0
+        - ip link set eth2 master bond0
+        - ip link set bond0 up
+        - ip link set eth1 up
+        - ip link set eth2 up
+        - ip address add 172.16.12.1/24 dev bond0
+        - ip route add 172.16.0.0/16 via 172.16.12.254 || true
+    client-4-site-2:
+      kind: linux
+      mgmt-ipv4: 172.55.10.14
+      exec:
+        - ip address add 172.16.12.2/24 dev eth1
+        - ip route add 172.16.0.0/16 via 172.16.12.254 || true
+    client-5-site-3:
+      kind: linux
+      mgmt-ipv4: 172.55.10.15
+      exec:
+        - modprobe bonding || true
+        - ip link add bond0 type bond mode 802.3ad miimon 100 lacp_rate fast xmit_hash_policy layer3+4
+        - ip link set eth1 down
+        - ip link set eth2 down
+        - ip link set eth1 master bond0
+        - ip link set eth2 master bond0
+        - ip link set bond0 up
+        - ip link set eth1 up
+        - ip link set eth2 up
+        - ip address add 172.16.13.1/24 dev bond0
+        - ip route add 172.16.0.0/16 via 172.16.13.254 || true
+    client-6-site-3:
+      kind: linux
+      mgmt-ipv4: 172.55.10.16
+      exec:
+        - ip address add 172.16.13.2/24 dev eth1
+        - ip route add 172.16.0.0/16 via 172.16.13.254 || true
+
+  links:
+
+    ##### Site 1 — D5 ↔ spines: two links to each spine #####
+    # leaf-1 → spine-1 (e1-1, e1-3) and spine-2 (e1-2, e1-4)
+    - endpoints: ["leaf-1-site-1:e1-1", "spine-1-site-1:1/1/c1/1"]
+    - endpoints: ["leaf-1-site-1:e1-3", "spine-1-site-1:1/1/c9/1"]
+    - endpoints: ["leaf-1-site-1:e1-2", "spine-2-site-1:1/1/c1/1"]
+    - endpoints: ["leaf-1-site-1:e1-4", "spine-2-site-1:1/1/c9/1"]
+    # leaf-2 → spine-1 (e1-1, e1-3) and spine-2 (e1-2, e1-4)
+    - endpoints: ["leaf-2-site-1:e1-1", "spine-1-site-1:1/1/c2/1"]
+    - endpoints: ["leaf-2-site-1:e1-3", "spine-1-site-1:1/1/c10/1"]
+    - endpoints: ["leaf-2-site-1:e1-2", "spine-2-site-1:1/1/c2/1"]
+    - endpoints: ["leaf-2-site-1:e1-4", "spine-2-site-1:1/1/c10/1"]
+
+    ##### Site 1 — spine pair (two ISLs) #####
+    - endpoints: ["spine-1-site-1:1/1/c3/1", "spine-2-site-1:1/1/c3/1"]
+    - endpoints: ["spine-1-site-1:1/1/c4/1", "spine-2-site-1:1/1/c4/1"]
+
+    ##### Site 2 — D5 ↔ spines: two links to each spine #####
+    - endpoints: ["leaf-3-site-2:e1-1", "spine-3-site-2:1/1/c1/1"]
+    - endpoints: ["leaf-3-site-2:e1-3", "spine-3-site-2:1/1/c9/1"]
+    - endpoints: ["leaf-3-site-2:e1-2", "spine-4-site-2:1/1/c1/1"]
+    - endpoints: ["leaf-3-site-2:e1-4", "spine-4-site-2:1/1/c9/1"]
+    - endpoints: ["leaf-4-site-2:e1-1", "spine-3-site-2:1/1/c2/1"]
+    - endpoints: ["leaf-4-site-2:e1-3", "spine-3-site-2:1/1/c10/1"]
+    - endpoints: ["leaf-4-site-2:e1-2", "spine-4-site-2:1/1/c2/1"]
+    - endpoints: ["leaf-4-site-2:e1-4", "spine-4-site-2:1/1/c10/1"]
+
+    ##### Site 2 — spine pair (two ISLs) #####
+    - endpoints: ["spine-3-site-2:1/1/c3/1", "spine-4-site-2:1/1/c3/1"]
+    - endpoints: ["spine-3-site-2:1/1/c4/1", "spine-4-site-2:1/1/c4/1"]
+
+    ##### Site 3 — D5 ↔ spines: two links to each spine #####
+    - endpoints: ["leaf-5-site-3:e1-1", "spine-5-site-3:1/1/c1/1"]
+    - endpoints: ["leaf-5-site-3:e1-3", "spine-5-site-3:1/1/c9/1"]
+    - endpoints: ["leaf-5-site-3:e1-2", "spine-6-site-3:1/1/c1/1"]
+    - endpoints: ["leaf-5-site-3:e1-4", "spine-6-site-3:1/1/c9/1"]
+    - endpoints: ["leaf-6-site-3:e1-1", "spine-5-site-3:1/1/c2/1"]
+    - endpoints: ["leaf-6-site-3:e1-3", "spine-5-site-3:1/1/c10/1"]
+    - endpoints: ["leaf-6-site-3:e1-2", "spine-6-site-3:1/1/c2/1"]
+    - endpoints: ["leaf-6-site-3:e1-4", "spine-6-site-3:1/1/c10/1"]
+
+    ##### Site 3 — spine pair (two ISLs) #####
+    - endpoints: ["spine-5-site-3:1/1/c3/1", "spine-6-site-3:1/1/c3/1"]
+    - endpoints: ["spine-5-site-3:1/1/c4/1", "spine-6-site-3:1/1/c4/1"]
+
+    ##### WAN: each spine → each remote spine (one link; 2x2 per site pair) #####
+    # EDA ID label (not a Fabric selector today): eda.nokia.com/isl=wan-interSwitch
+    # Keep role=interSwitch while Option 1 Fabric is live.
+    # spine-1: c5=sp3, c6=sp4, c7=sp5, c8=sp6
+    # spine-2: c5=sp3, c6=sp4, c7=sp5, c8=sp6
+    ##### site-1 ↔ site-2 #####
+    - endpoints: ["spine-1-site-1:1/1/c5/1", "spine-3-site-2:1/1/c5/1"]
+    - endpoints: ["spine-1-site-1:1/1/c6/1", "spine-4-site-2:1/1/c6/1"]
+    - endpoints: ["spine-2-site-1:1/1/c5/1", "spine-3-site-2:1/1/c6/1"]
+    - endpoints: ["spine-2-site-1:1/1/c6/1", "spine-4-site-2:1/1/c5/1"]
+    ##### site-1 ↔ site-3 #####
+    - endpoints: ["spine-1-site-1:1/1/c7/1", "spine-5-site-3:1/1/c5/1"]
+    - endpoints: ["spine-1-site-1:1/1/c8/1", "spine-6-site-3:1/1/c6/1"]
+    - endpoints: ["spine-2-site-1:1/1/c7/1", "spine-5-site-3:1/1/c6/1"]
+    - endpoints: ["spine-2-site-1:1/1/c8/1", "spine-6-site-3:1/1/c5/1"]
+    ##### site-2 ↔ site-3 #####
+    - endpoints: ["spine-3-site-2:1/1/c7/1", "spine-5-site-3:1/1/c7/1"]
+    - endpoints: ["spine-3-site-2:1/1/c8/1", "spine-6-site-3:1/1/c8/1"]
+    - endpoints: ["spine-4-site-2:1/1/c7/1", "spine-5-site-3:1/1/c8/1"]
+    - endpoints: ["spine-4-site-2:1/1/c8/1", "spine-6-site-3:1/1/c7/1"]
+
+    ##### Edge / clients #####
+    # Dual-home: client-1/3/5 eth1=odd leaf e1-5, eth2=even leaf e1-6
+    - endpoints: ["client-1-site-1:eth1", "leaf-1-site-1:e1-5"]
+    - endpoints: ["client-1-site-1:eth2", "leaf-2-site-1:e1-6"]
+    - endpoints: ["client-2-site-1:eth1", "leaf-2-site-1:e1-5"]
+    - endpoints: ["client-3-site-2:eth1", "leaf-3-site-2:e1-5"]
+    - endpoints: ["client-3-site-2:eth2", "leaf-4-site-2:e1-6"]
+    - endpoints: ["client-4-site-2:eth1", "leaf-4-site-2:e1-5"]
+    - endpoints: ["client-5-site-3:eth1", "leaf-5-site-3:e1-5"]
+    - endpoints: ["client-5-site-3:eth2", "leaf-6-site-3:e1-6"]
+    - endpoints: ["client-6-site-3:eth1", "leaf-6-site-3:e1-5"]

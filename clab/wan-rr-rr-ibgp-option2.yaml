@@ -1,0 +1,620 @@
+# Option 2 RR-RR iBGP EVPN. Not a Fabric — three site Fabrics only.
+# Local spine pair skipped (same cluster ID).
+# Do not set nextHopSelf: false — SROS rejects it (BGP #12). Omit the field.
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPGroup
+metadata:
+  name: bgpgroup-ibgp-evpn-rr-rr
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  peerAS:
+    autonomousSystem: 65500
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-1-site-1-to-spine-3-site-2
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-1-site-1-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.2
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-1-site-1-to-spine-4-site-2
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-1-site-1-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.1
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-1-site-1-to-spine-5-site-3
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-1-site-1-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.7
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-1-site-1-to-spine-6-site-3
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-1-site-1-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.9
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-2-site-1-to-spine-3-site-2
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-2-site-1-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.2
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-2-site-1-to-spine-4-site-2
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-2-site-1-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.1
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-2-site-1-to-spine-5-site-3
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-2-site-1-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.7
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-2-site-1-to-spine-6-site-3
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-2-site-1-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.9
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-3-site-2-to-spine-1-site-1
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-3-site-2-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.5
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-3-site-2-to-spine-2-site-1
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-3-site-2-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.6
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-3-site-2-to-spine-5-site-3
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-3-site-2-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.7
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-3-site-2-to-spine-6-site-3
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-3-site-2-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.9
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-4-site-2-to-spine-1-site-1
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-4-site-2-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.5
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-4-site-2-to-spine-2-site-1
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-4-site-2-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.6
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-4-site-2-to-spine-5-site-3
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-4-site-2-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.7
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-4-site-2-to-spine-6-site-3
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-4-site-2-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.9
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-5-site-3-to-spine-1-site-1
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-5-site-3-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.5
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-5-site-3-to-spine-2-site-1
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-5-site-3-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.6
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-5-site-3-to-spine-3-site-2
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-5-site-3-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.2
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-5-site-3-to-spine-4-site-2
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-5-site-3-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.1
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-6-site-3-to-spine-1-site-1
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-6-site-3-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.5
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-6-site-3-to-spine-2-site-1
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-6-site-3-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.6
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-6-site-3-to-spine-3-site-2
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-6-site-3-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.2
+
+---
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPPeer
+metadata:
+  name: rr-rr-spine-6-site-3-to-spine-4-site-2
+  namespace: clab-3-site-bl-spine
+spec:
+  client: false
+  dynamicNeighbor: false
+  group: bgpgroup-ibgp-evpn-rr-rr
+  interface: spine-6-site-3-system0
+  interfaceKind: SystemInterface
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  multiHopMaxHop: 16
+  peerAS:
+    autonomousSystem: 65500
+  peerIP: 11.0.0.1

@@ -1,0 +1,23 @@
+# Option 3: EDA eBGP-OL spine template already sets inter-as-vpn true
+# (confirmed 2026-08-26 baseline dump). Applying this Configlet is a no-op.
+# It does NOT keep Type-5 NH on spine-role. Keep the YAML as documentation.
+apiVersion: config.eda.nokia.com/v1
+kind: Configlet
+metadata:
+  name: sros-evpn-inter-as-vpn
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/platform: sros
+    eda.nokia.com/purpose: evpn-inter-as-vpn
+spec:
+  operatingSystem: sros
+  priority: 20
+  endpointSelectors:
+    - eda.nokia.com/role=spine
+  configs:
+    - path: .configure.router{.router-name=="Base"}.bgp
+      operation: Update
+      config: |
+        {
+          "inter-as-vpn": true
+        }

@@ -1,0 +1,31 @@
+# SROS 26.3.R1 has no policy-statement keep-next-hop (rejected on box).
+# next-hop-unchanged evpn alone is not enough on unnumbered ISL eBGP: the
+# session is IPv6 LL while the VTEP is a system /32, so SROS treats it as a
+# third-party next-hop and rewrites. Enable third-party-nexthop as well.
+# Do NOT create an EDA Policy CR for this — Fabric would stomp it.
+apiVersion: config.eda.nokia.com/v1
+kind: Configlet
+metadata:
+  name: sros-evpn-nh-unchanged
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/platform: sros
+    eda.nokia.com/purpose: evpn-nh-unchanged
+spec:
+  operatingSystem: sros
+  priority: 20
+  endpointSelectors:
+    - eda.nokia.com/role=spine
+  configs:
+    - path: .configure.router{.router-name=="Base"}.bgp.group{.group-name=="bgpgroup-ebgp-3-site-bl-spine"}.next-hop-unchanged
+      operation: Create
+      config: |
+        {
+          "evpn": true
+        }
+    - path: .configure.router{.router-name=="Base"}.bgp.group{.group-name=="bgpgroup-ebgp-3-site-bl-spine"}
+      operation: Update
+      config: |
+        {
+          "third-party-nexthop": true
+        }

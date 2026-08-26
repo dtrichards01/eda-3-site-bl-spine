@@ -1,0 +1,23 @@
+---
+description: Live CLAB is extra-uplink dual-home YAML — do not overwrite with old names
+globs: clab/**/*.yaml
+alwaysApply: true
+---
+
+# 3-site BL/spine CLAB
+
+**Live (2026-08-26):** `clab/clab-3-site-bl-spine-add-uplinks-add-dual-homes-hosts.yaml` (extra uplinks, ESI LAG dual-home). Snapshot: `clab/clab-3-site-bl-spine.yaml`. Not a NetBox lab.
+
+- Lab `name:` **`3-site-bl-spine`**
+- Docker/EDA network / namespace: **`clab-3-site-bl-spine`**
+- Nodes: `leaf-*-site-*` (7220 D5), `spine-*-site-*` (SR-1), `client-*-site-*`
+- SROS license on k0r4: `/home/nokia/darren/license/license.key`
+- k0r4 file: `/home/nokia/collapsed-bl-wan/clab-3-site-bl-spine-add-uplinks.yaml`
+- CLAB deploy = cables + host bonds only. ESI LAG / Fabric / VNET after `clab-connector integrate`.
+- Replace: `clab-connector remove` (deletes NS) → destroy → rm CLAB dir → deploy → `integrate` → `scripts/eda-apply-after-integrate.sh`
+- c1/c5 AllActive LACP; c3 SingleActive Static + host active-backup (no LACP on c3)
+- Do not change license path or client hostnames to `client-1`…`client-6` / `/home/clab/darren/...` unless Darren explicitly approves.
+
+Do **not** regenerate or overwrite the live extra-uplink YAML with the old `d5-*` / `wan-sr1-*` / `2-site-bl-wan` topology unless Darren Richards explicitly approves.
+
+`clab/clab-2-site-bl-wan.yaml` is **not** the live topology.

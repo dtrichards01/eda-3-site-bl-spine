@@ -1,0 +1,24 @@
+# Option 3: spines are not in vnet-1. BGP default def-recv-evpn-encap is mpls.
+# Nokia: inter-as-vpn / rr-vpn-forwarding change NH for EVPN-MPLS (Option B)
+# and keep NH for EVPN-VXLAN. This lab is VXLAN; default mpls would NHS.
+# Apply together with sros-evpn-rr-vpn-fwd (already on). One extra leaf.
+apiVersion: config.eda.nokia.com/v1
+kind: Configlet
+metadata:
+  name: sros-evpn-def-encap-vxlan
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/platform: sros
+    eda.nokia.com/purpose: evpn-def-recv-encap-vxlan
+spec:
+  operatingSystem: sros
+  priority: 22
+  endpointSelectors:
+    - eda.nokia.com/role=spine
+  configs:
+    - path: .configure.router{.router-name=="Base"}.bgp
+      operation: Update
+      config: |
+        {
+          "def-recv-evpn-encap": "vxlan"
+        }

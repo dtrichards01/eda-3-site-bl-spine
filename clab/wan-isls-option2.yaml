@@ -1,0 +1,352 @@
+# Option 2 WAN underlay: eBGP ISLs on cables labeled
+# eda.nokia.com/isl=wan-interSwitch. No EVPN here.
+# Site Fabrics do not select this label (far-end spine is in another Fabric).
+# ISL intent derives DefaultInterface + DefaultBGPPeer via bgp.bgpGroup.
+# ASNs from fabric-site-* spine allocation: s1=105 s2=101 s3=103
+apiVersion: fabrics.eda.nokia.com/v1
+kind: ISL
+metadata:
+  name: wan-s1-s2-sp1-sp3
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/isl: wan-interSwitch
+spec:
+  localDefaultRouter: router-spine-1-site-1
+  localInterface: spine-1-site-1-ethernet-1-a-5-1
+  remoteDefaultRouter: router-spine-3-site-2
+  remoteInterface: spine-3-site-2-ethernet-1-a-5-1
+  unnumbered: IPv6
+  ipMTU: 1500
+  bfd:
+    enabled: true
+    desiredMinTransmitIntMs: 1000
+    requiredMinReceiveIntMs: 1000
+    requiredMinEchoReceiveIntMs: 1000
+    detectionMultiplier: 3
+  bgp:
+    enabled: true
+    bgpGroup: bgpgroup-ebgp-wan-interswitch
+    localInterfaceAS: 105
+    remoteInterfaceAS: 101
+    afiSAFIs:
+      - ipv4unicast
+      - ipv6unicast
+---
+apiVersion: fabrics.eda.nokia.com/v1
+kind: ISL
+metadata:
+  name: wan-s1-s2-sp1-sp4
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/isl: wan-interSwitch
+spec:
+  localDefaultRouter: router-spine-1-site-1
+  localInterface: spine-1-site-1-ethernet-1-a-6-1
+  remoteDefaultRouter: router-spine-4-site-2
+  remoteInterface: spine-4-site-2-ethernet-1-a-6-1
+  unnumbered: IPv6
+  ipMTU: 1500
+  bfd:
+    enabled: true
+    desiredMinTransmitIntMs: 1000
+    requiredMinReceiveIntMs: 1000
+    requiredMinEchoReceiveIntMs: 1000
+    detectionMultiplier: 3
+  bgp:
+    enabled: true
+    bgpGroup: bgpgroup-ebgp-wan-interswitch
+    localInterfaceAS: 105
+    remoteInterfaceAS: 101
+    afiSAFIs:
+      - ipv4unicast
+      - ipv6unicast
+---
+apiVersion: fabrics.eda.nokia.com/v1
+kind: ISL
+metadata:
+  name: wan-s1-s3-sp1-sp5
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/isl: wan-interSwitch
+spec:
+  localDefaultRouter: router-spine-1-site-1
+  localInterface: spine-1-site-1-ethernet-1-a-7-1
+  remoteDefaultRouter: router-spine-5-site-3
+  remoteInterface: spine-5-site-3-ethernet-1-a-5-1
+  unnumbered: IPv6
+  ipMTU: 1500
+  bfd:
+    enabled: true
+    desiredMinTransmitIntMs: 1000
+    requiredMinReceiveIntMs: 1000
+    requiredMinEchoReceiveIntMs: 1000
+    detectionMultiplier: 3
+  bgp:
+    enabled: true
+    bgpGroup: bgpgroup-ebgp-wan-interswitch
+    localInterfaceAS: 105
+    remoteInterfaceAS: 103
+    afiSAFIs:
+      - ipv4unicast
+      - ipv6unicast
+---
+apiVersion: fabrics.eda.nokia.com/v1
+kind: ISL
+metadata:
+  name: wan-s1-s3-sp1-sp6
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/isl: wan-interSwitch
+spec:
+  localDefaultRouter: router-spine-1-site-1
+  localInterface: spine-1-site-1-ethernet-1-a-8-1
+  remoteDefaultRouter: router-spine-6-site-3
+  remoteInterface: spine-6-site-3-ethernet-1-a-6-1
+  unnumbered: IPv6
+  ipMTU: 1500
+  bfd:
+    enabled: true
+    desiredMinTransmitIntMs: 1000
+    requiredMinReceiveIntMs: 1000
+    requiredMinEchoReceiveIntMs: 1000
+    detectionMultiplier: 3
+  bgp:
+    enabled: true
+    bgpGroup: bgpgroup-ebgp-wan-interswitch
+    localInterfaceAS: 105
+    remoteInterfaceAS: 103
+    afiSAFIs:
+      - ipv4unicast
+      - ipv6unicast
+---
+apiVersion: fabrics.eda.nokia.com/v1
+kind: ISL
+metadata:
+  name: wan-s1-s2-sp2-sp3
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/isl: wan-interSwitch
+spec:
+  localDefaultRouter: router-spine-2-site-1
+  localInterface: spine-2-site-1-ethernet-1-a-5-1
+  remoteDefaultRouter: router-spine-3-site-2
+  remoteInterface: spine-3-site-2-ethernet-1-a-6-1
+  unnumbered: IPv6
+  ipMTU: 1500
+  bfd:
+    enabled: true
+    desiredMinTransmitIntMs: 1000
+    requiredMinReceiveIntMs: 1000
+    requiredMinEchoReceiveIntMs: 1000
+    detectionMultiplier: 3
+  bgp:
+    enabled: true
+    bgpGroup: bgpgroup-ebgp-wan-interswitch
+    localInterfaceAS: 105
+    remoteInterfaceAS: 101
+    afiSAFIs:
+      - ipv4unicast
+      - ipv6unicast
+---
+apiVersion: fabrics.eda.nokia.com/v1
+kind: ISL
+metadata:
+  name: wan-s1-s2-sp2-sp4
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/isl: wan-interSwitch
+spec:
+  localDefaultRouter: router-spine-2-site-1
+  localInterface: spine-2-site-1-ethernet-1-a-6-1
+  remoteDefaultRouter: router-spine-4-site-2
+  remoteInterface: spine-4-site-2-ethernet-1-a-5-1
+  unnumbered: IPv6
+  ipMTU: 1500
+  bfd:
+    enabled: true
+    desiredMinTransmitIntMs: 1000
+    requiredMinReceiveIntMs: 1000
+    requiredMinEchoReceiveIntMs: 1000
+    detectionMultiplier: 3
+  bgp:
+    enabled: true
+    bgpGroup: bgpgroup-ebgp-wan-interswitch
+    localInterfaceAS: 105
+    remoteInterfaceAS: 101
+    afiSAFIs:
+      - ipv4unicast
+      - ipv6unicast
+---
+apiVersion: fabrics.eda.nokia.com/v1
+kind: ISL
+metadata:
+  name: wan-s1-s3-sp2-sp5
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/isl: wan-interSwitch
+spec:
+  localDefaultRouter: router-spine-2-site-1
+  localInterface: spine-2-site-1-ethernet-1-a-7-1
+  remoteDefaultRouter: router-spine-5-site-3
+  remoteInterface: spine-5-site-3-ethernet-1-a-6-1
+  unnumbered: IPv6
+  ipMTU: 1500
+  bfd:
+    enabled: true
+    desiredMinTransmitIntMs: 1000
+    requiredMinReceiveIntMs: 1000
+    requiredMinEchoReceiveIntMs: 1000
+    detectionMultiplier: 3
+  bgp:
+    enabled: true
+    bgpGroup: bgpgroup-ebgp-wan-interswitch
+    localInterfaceAS: 105
+    remoteInterfaceAS: 103
+    afiSAFIs:
+      - ipv4unicast
+      - ipv6unicast
+---
+apiVersion: fabrics.eda.nokia.com/v1
+kind: ISL
+metadata:
+  name: wan-s1-s3-sp2-sp6
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/isl: wan-interSwitch
+spec:
+  localDefaultRouter: router-spine-2-site-1
+  localInterface: spine-2-site-1-ethernet-1-a-8-1
+  remoteDefaultRouter: router-spine-6-site-3
+  remoteInterface: spine-6-site-3-ethernet-1-a-5-1
+  unnumbered: IPv6
+  ipMTU: 1500
+  bfd:
+    enabled: true
+    desiredMinTransmitIntMs: 1000
+    requiredMinReceiveIntMs: 1000
+    requiredMinEchoReceiveIntMs: 1000
+    detectionMultiplier: 3
+  bgp:
+    enabled: true
+    bgpGroup: bgpgroup-ebgp-wan-interswitch
+    localInterfaceAS: 105
+    remoteInterfaceAS: 103
+    afiSAFIs:
+      - ipv4unicast
+      - ipv6unicast
+---
+apiVersion: fabrics.eda.nokia.com/v1
+kind: ISL
+metadata:
+  name: wan-s2-s3-sp3-sp5
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/isl: wan-interSwitch
+spec:
+  localDefaultRouter: router-spine-3-site-2
+  localInterface: spine-3-site-2-ethernet-1-a-7-1
+  remoteDefaultRouter: router-spine-5-site-3
+  remoteInterface: spine-5-site-3-ethernet-1-a-7-1
+  unnumbered: IPv6
+  ipMTU: 1500
+  bfd:
+    enabled: true
+    desiredMinTransmitIntMs: 1000
+    requiredMinReceiveIntMs: 1000
+    requiredMinEchoReceiveIntMs: 1000
+    detectionMultiplier: 3
+  bgp:
+    enabled: true
+    bgpGroup: bgpgroup-ebgp-wan-interswitch
+    localInterfaceAS: 101
+    remoteInterfaceAS: 103
+    afiSAFIs:
+      - ipv4unicast
+      - ipv6unicast
+---
+apiVersion: fabrics.eda.nokia.com/v1
+kind: ISL
+metadata:
+  name: wan-s2-s3-sp3-sp6
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/isl: wan-interSwitch
+spec:
+  localDefaultRouter: router-spine-3-site-2
+  localInterface: spine-3-site-2-ethernet-1-a-8-1
+  remoteDefaultRouter: router-spine-6-site-3
+  remoteInterface: spine-6-site-3-ethernet-1-a-8-1
+  unnumbered: IPv6
+  ipMTU: 1500
+  bfd:
+    enabled: true
+    desiredMinTransmitIntMs: 1000
+    requiredMinReceiveIntMs: 1000
+    requiredMinEchoReceiveIntMs: 1000
+    detectionMultiplier: 3
+  bgp:
+    enabled: true
+    bgpGroup: bgpgroup-ebgp-wan-interswitch
+    localInterfaceAS: 101
+    remoteInterfaceAS: 103
+    afiSAFIs:
+      - ipv4unicast
+      - ipv6unicast
+---
+apiVersion: fabrics.eda.nokia.com/v1
+kind: ISL
+metadata:
+  name: wan-s2-s3-sp4-sp5
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/isl: wan-interSwitch
+spec:
+  localDefaultRouter: router-spine-4-site-2
+  localInterface: spine-4-site-2-ethernet-1-a-7-1
+  remoteDefaultRouter: router-spine-5-site-3
+  remoteInterface: spine-5-site-3-ethernet-1-a-8-1
+  unnumbered: IPv6
+  ipMTU: 1500
+  bfd:
+    enabled: true
+    desiredMinTransmitIntMs: 1000
+    requiredMinReceiveIntMs: 1000
+    requiredMinEchoReceiveIntMs: 1000
+    detectionMultiplier: 3
+  bgp:
+    enabled: true
+    bgpGroup: bgpgroup-ebgp-wan-interswitch
+    localInterfaceAS: 101
+    remoteInterfaceAS: 103
+    afiSAFIs:
+      - ipv4unicast
+      - ipv6unicast
+---
+apiVersion: fabrics.eda.nokia.com/v1
+kind: ISL
+metadata:
+  name: wan-s2-s3-sp4-sp6
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/isl: wan-interSwitch
+spec:
+  localDefaultRouter: router-spine-4-site-2
+  localInterface: spine-4-site-2-ethernet-1-a-8-1
+  remoteDefaultRouter: router-spine-6-site-3
+  remoteInterface: spine-6-site-3-ethernet-1-a-7-1
+  unnumbered: IPv6
+  ipMTU: 1500
+  bfd:
+    enabled: true
+    desiredMinTransmitIntMs: 1000
+    requiredMinReceiveIntMs: 1000
+    requiredMinEchoReceiveIntMs: 1000
+    detectionMultiplier: 3
+  bgp:
+    enabled: true
+    bgpGroup: bgpgroup-ebgp-wan-interswitch
+    localInterfaceAS: 101
+    remoteInterfaceAS: 103
+    afiSAFIs:
+      - ipv4unicast
+      - ipv6unicast
