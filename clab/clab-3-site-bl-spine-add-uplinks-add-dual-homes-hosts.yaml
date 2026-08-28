@@ -131,19 +131,19 @@ topology:
         - ip link set eth1 up
         - ip link set eth2 up
         - ip address add 172.16.11.1/24 dev bond0
-        - ip route add 172.16.0.0/16 via 172.16.11.254 || true
+        - ip route add 172.16.0.0/16 via 172.16.11.254
     client-2-site-1:
       kind: linux
       mgmt-ipv4: 172.55.10.12
       exec:
         - ip address add 172.16.11.2/24 dev eth1
-        - ip route add 172.16.0.0/16 via 172.16.11.254 || true
+        - ip route add 172.16.0.0/16 via 172.16.11.254
     client-3-site-2:
       kind: linux
       mgmt-ipv4: 172.55.10.13
       exec:
         - modprobe bonding || true
-        - ip link add bond0 type bond mode active-backup miimon 100 primary eth1
+        - ip link add bond0 type bond mode 802.3ad miimon 100 lacp_rate fast xmit_hash_policy layer3+4
         - ip link set eth1 down
         - ip link set eth2 down
         - ip link set eth1 master bond0
@@ -152,13 +152,13 @@ topology:
         - ip link set eth1 up
         - ip link set eth2 up
         - ip address add 172.16.12.1/24 dev bond0
-        - ip route add 172.16.0.0/16 via 172.16.12.254 || true
+        - ip route add 172.16.0.0/16 via 172.16.12.254
     client-4-site-2:
       kind: linux
       mgmt-ipv4: 172.55.10.14
       exec:
         - ip address add 172.16.12.2/24 dev eth1
-        - ip route add 172.16.0.0/16 via 172.16.12.254 || true
+        - ip route add 172.16.0.0/16 via 172.16.12.254
     client-5-site-3:
       kind: linux
       mgmt-ipv4: 172.55.10.15
@@ -173,13 +173,13 @@ topology:
         - ip link set eth1 up
         - ip link set eth2 up
         - ip address add 172.16.13.1/24 dev bond0
-        - ip route add 172.16.0.0/16 via 172.16.13.254 || true
+        - ip route add 172.16.0.0/16 via 172.16.13.254
     client-6-site-3:
       kind: linux
       mgmt-ipv4: 172.55.10.16
       exec:
         - ip address add 172.16.13.2/24 dev eth1
-        - ip route add 172.16.0.0/16 via 172.16.13.254 || true
+        - ip route add 172.16.0.0/16 via 172.16.13.254
 
   links:
 

@@ -21,3 +21,5 @@ alwaysApply: true
 Do **not** regenerate or overwrite the live extra-uplink YAML with the old `d5-*` / `wan-sr1-*` / `2-site-bl-wan` topology unless Darren Richards explicitly approves.
 
 `clab/clab-2-site-bl-wan.yaml` is **not** the live topology.
+
+**PowerPoint master:** `docs/EDA-3-site-overlay-options-RFC.pptx` is the hand-edited briefing. Slide 3 (hardware diagram) is the master diagram. Do **not** rebuild, pandoc, splice, or overwrite that file. `scripts/build-options-pptx.py` must write a different path. Theme is **Nokia 2026 - PPT toolkit_v2.14** (`Documents/Custom Office Templates`); do not restyle onto `SelectedNokiaTemplate.potx` or a 2024 master. There is **one** lab topology — do not describe Topology A vs B.

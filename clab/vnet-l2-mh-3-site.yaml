@@ -1,0 +1,34 @@
+# Stretched L2 EVPN — one BD across three sites, ESI MH LAGs.
+# AllActive LACP: lag-client-1-site-1, lag-client-3-site-2, lag-client-5-site-3
+# NS: clab-3-site-bl-spine
+---
+apiVersion: services.eda.nokia.com/v2
+kind: VirtualNetwork
+metadata:
+  name: vnet-l2
+  namespace: clab-3-site-bl-spine
+spec:
+  bridgeDomains:
+    - name: bd-l2
+      spec:
+        encapOptions:
+          vxlan:
+            tunnelIndexPool: tunnel-index-pool
+            vniPool: vni-pool
+        eviPool: evi-pool
+        macLearning:
+          agingTimeSeconds: 300
+          enabled: true
+        macLimit: 2000
+        type: EVPNVXLAN
+  bridgeInterfaces: []
+  irbInterfaces: []
+  routedInterfaces: []
+  routers: []
+  vlans:
+    - name: vlan-null-bd-l2
+      spec:
+        bridgeDomain: bd-l2
+        interfaceSelectors:
+          - eda.nokia.com/vnet-l2=vlan-bd-l2
+        vlanID: "null"

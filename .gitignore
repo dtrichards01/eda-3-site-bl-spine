@@ -12,3 +12,11 @@ license*
 .DS_Store
 Thumbs.db
 *.swp
+
+# Local venv (python-pptx for PPTX patches)
+.venv-pptx/
+
+# Office lock / local backups
+~$*
+*.bak-*
+__pycache__/

@@ -2,12 +2,12 @@
 
 Lab: `clab-3-site-bl-spine` on k0r4. Six 7220 D5 borderleafs, six SR-1 spines (two per site), spine–spine ISLs inside each site and a full 2×2 WAN mesh between every site pair. L3 VNET `vnet-1` (per-site anycast IRB).
 
-**Live overlay (2026-08-26 17:08):** Option 4 — one Fabric `fabric-option4-bl-wan`, **eBGP UL + eBGP OL**, D5s = `role=leaf`, SROS = `role=wan` as **borderleafs**. Type-5 NH = D5 VTEP (`11.0.0.3`). Fail matrix **passed** (same Topo B as Option 1/2). Option 3 (SROS as spine + Configlets) did not pass. Option 1/2 are iBGP-overlay snapshots.
+**Live overlay (2026-08-28):** Option 4 — one Fabric `fabric-option4-bl-wan`, **eBGP UL + eBGP OL**, D5s = `role=leaf`, SROS = `role=wan` as **borderleafs**. Service this pass is **L2 `vnet-l2`** (`vnet-1` deleted). L2 ping 172.16.100.{1,3,5} **0% loss**. Type-1 aliasing **works**; local Type-4 DF does **not** (eBGP ASBR does not re-advertise ES-import RT). **L3** fail matrix **passed** 2026-08-26 (Type-5 NH = D5 VTEP). Option 3 (SROS as spine + Configlets) did not pass. Option 1/2 are iBGP-overlay snapshots.
 
-**Two CLAB wirings** (catalogued on Option 1; Option 2 / 3 / 4 fail-matrix retests on Topology B):
+**One lab topology.** Overlay options 1–5 reuse these cables; they are not alternate wirings. A previous single-uplink / single-home snapshot is archived in § [Previous single-uplink snapshot (not in use)](#previous-single-uplink-snapshot-not-in-use) — not a competing design.
 
-| | **Topology A** (catalog below) | **Topology B** (live wiring; [section](#topology-b--extra-uplinks--esi-lag-still-one-fabric)) |
-|--|-------------------------------|-------------------------------------------------------------------------------------------|
+| | **Previous snapshot** (not in use) | **Lab topology** (live; [section](#lab-topology--extra-uplinks--esi-lag)) |
+|--|-------------------------------------|--------------------------------------------------------------------------|
 | Leaf–spine | One link per D5 to each local spine (`e1-1`, `e1-2`) | Two links per D5 to each local spine (`e1-1`+`e1-3`, `e1-2`+`e1-4`) |
 | Intra-site ISL | `c3` only | `c3` + `c4` |
 | WAN | 2×2 (unchanged) | 2×2 (unchanged) |
@@ -62,7 +62,7 @@ So the one-Fabric eBGP overlay failure was **SROS NHS on EVPN**, not “eBGP can
 
 **Option 3 (snapshot, 2026-08-26 evening):** SROS as spines, shared ASN 101. EDA eBGP-OL template already sets instance **`inter-as-vpn true`**. Extra Configlets (`rr-vpn-forwarding`, `def-recv-evpn-encap vxlan`, group `next-hop-unchanged evpn` + `third-party-nexthop`) all applied on-box. Type-5 NH stayed the **spine** (`11.0.0.2`); origin on leaf-3 is VTEP **`11.0.0.9`**. F0 cross-site FAIL. EDA Policy CR **cannot** express keep-NH. See § **Option 3 Configlet trial**.
 
-**Option 4 (live, 2026-08-26 17:08):** same eBGP UL+OL, **no Configlet**. SROS as Fabric **borderleafs** (`role=wan`) instead of spines. Unique ASN per SR-1; Type-5 NH = **D5 VTEP** (`11.0.0.3` = leaf-3). F0 and Topo B fail matrix **passed** (retest). See § **Option 4** and § **Topology B + Option 4**.
+**Option 4 (live, 2026-08-26 17:08):** same eBGP UL+OL, **no Configlet**. SROS as Fabric **borderleafs** (`role=wan`) instead of spines. Unique ASN per SR-1; Type-5 NH = **D5 VTEP** (`11.0.0.3` = leaf-3). F0 and fail matrix **passed** (retest). See § **Option 4** and § **Option 4 fail-matrix retest**.
 
 **Why the role change works:** spine role → shared ASN + EDA spine EVPN template (NHS). Borderleaf role → unique ASN + overlay-PE template; SROS forwards Type-5 with the originating VTEP. Do **not** add a 4th Fabric.
 
@@ -89,11 +89,11 @@ Stock Fabric `rrNodeSelectors` + `rrClientNodeSelectors` peer **every** selected
 
 ## Overlay options (iBGP)
 
-Canonical **Option 1 vs Option 2** difference table. Same Topology B wiring for both.
+Canonical **Option 1 vs Option 2** difference table. Same lab cables for both.
 
 | | **Option 1** (snapshot) | **Option 2** (snapshot) |
 |--|-------------------------|-------------------------|
-| Status | One Fabric, eBGP UL + iBGP OL. YAML kept. Fail matrix passed (Topo A + B). | Three Fabrics, local RR, WAN eBGP UL + RR–RR iBGP EVPN. Applied then superseded by Option 3. Fail matrix passed same day on Topo B. |
+| Status | One Fabric, eBGP UL + iBGP OL. YAML kept. Fail matrix passed on this topology. | Three Fabrics, local RR, WAN eBGP UL + RR–RR iBGP EVPN. Applied then superseded by Option 3. Fail matrix passed same day on this topology. |
 | Fabric CRs | One `3-site-bl-spine` | Three: `fabric-site-1/2/3`. **No 4th Fabric** |
 | YAML | `clab/fabric-3-site-bl-spine.yaml` | `clab/fabrics-option2-per-site.yaml` + `wan-isls-option2.yaml` + `wan-bgp-group-option2.yaml` + `wan-bgp-policies-option2.yaml` + `wan-rr-rr-ibgp-option2.yaml` |
 | Leaf iBGP | Every D5 ↔ **all six** spines (EDA stock mesh) | Every D5 ↔ **local spine pair only** (count = **2**) |
@@ -104,11 +104,56 @@ Canonical **Option 1 vs Option 2** difference table. Same Topology B wiring for 
 | Cross-site overlay | Automatic (one EVPN domain, leaf–remote-RR sessions) | Explicit RR–RR DefaultBGPPeers (`client: false`, no `clusterID`, omit `nextHopSelf` — SROS BGP #12). Leaves never peer remote RRs |
 | VNET / RIC | One `vnet-1`. No RIC | Same one `vnet-1` via EVPN RR–RR. **No DCI / RIC** (design choice) |
 | Type-5 next-hop | D5 VTEP | D5 VTEP (unchanged) |
-| Dataplane fail matrix (Topo B) | F0–F11 / F2iso-edge as catalogued | **Same outcomes** (2026-08-26 retest). Isolate/AllActive is the host LAG, not which RR the leaf peers |
+| Dataplane fail matrix | F0–F11 / F2iso-edge as catalogued | **Same outcomes** (2026-08-26 retest). Isolate/AllActive is the host LAG, not which RR the leaf peers |
 | Failure domain | Remote RR flap can churn **every** leaf | Kill a remote spine: local leaves have no session to lose |
 | `vnet-1` CR | Degraded (A/S LAG; EDA **26.8.1**) | Same known issue; F0 still OK |
 
 **Option 1, 2, and 3 are snapshots.** Live is **Option 4**. Do not add a WAN Fabric. `eda-apply-after-integrate.sh` still applies Option 1 — do not run it against this cluster unless you want that snapshot.
+
+## RFC alignment (Options 1–4)
+
+Hardware: three sites, two D5s + two SR-1s each. Cables: leaf–spine, intra-site `c3`/`c4`, WAN 2×2 on the SR-1s. Overlay is **EVPN-VXLAN** (`vnet-1`), not RFC 7348 flood-and-learn.
+
+**RFC one-liners**
+
+| RFC | What it specifies | What “align” means here |
+|-----|-------------------|-------------------------|
+| **RFC 7348** | VXLAN **encapsulation** (VNI, outer UDP/IP). Control plane in that RFC is **flood-and-learn** (underlay multicast + data-plane MAC learning) | Encap used; BUM/MAC discovery is **EVPN**, not flood-and-learn |
+| **RFC 7432** | EVPN: originating **PE** is BGP next-hop; typical overlay **iBGP + RR** | Type-5 NH = D5 VTEP; spines RR (or equivalent) without NHS |
+| **RFC 8365** | EVPN as VXLAN overlay. NVEs at the **edge**. Inter-AS **Option B ASBR next-hop-self** breaks mass-withdraw / PE identity | D5s are NVEs; spines are not EVPN next-hops |
+| **RFC 9014** | Interconnect **separate** DCs with **GWs**, not by stretching one Clos or Option B ASBRs | Three sites = three fabrics (or GWs on WAN); not one EVPN domain with spines as ASBRs |
+| **RFC 9469** | Clos: every **leaf** to a **spine** layer; underlay IP fabric; NVEs on leaves; overlay independent of underlay | D5 = leaf/NVE; SROS = IP spine; no requirement for spine–spine WAN |
+| **RFC 7938** | eBGP **underlay** in **one** DC Clos: **one ASN for all Tier-1 spines**, unique ASN per ToR. Stops **path hunting**. Assumes **no spine–spine** links | Shared spine ASN; unique D5 ASN. WAN/`c3`/`c4` already depart from “spines do not peer” |
+
+Legend: **Align** = matches the RFC’s model. **Partial** = same idea, topology or role differs. **No** = contradicts a stated rule or anti-pattern.
+
+| | **Option 1** (one Fabric, eBGP UL + **iBGP** OL, SROS=`spine`) | **Option 2** (three Fabrics, WAN eBGP UL + **RR–RR iBGP** EVPN) | **Option 3** (one Fabric, eBGP UL+OL, SROS=`spine`, shared ASN) | **Option 4** (one Fabric, eBGP UL+OL, SROS=`borderleaf`, unique ASN) |
+|--|--|--|--|--|
+| Lab status | Snapshot, fail matrix **passed** | Snapshot, fail matrix **passed** | Snapshot, fail matrix **did not pass** | **Live**. **L3** fail matrix **passed**. **L2** unicast A/A **works** (T1); local T4 DF **missing** (ASBR) |
+| EDA roles | D5 `borderleaf`, SR-1 `spine` | Same per site | Same as Option 1 | D5 `leaf`, SR-1 `wan` / Fabric **borderleaf**; **no** `spines:` |
+| Type-5 NH | D5 VTEP | D5 VTEP | **Spine** (SROS NHS) | D5 VTEP |
+| **RFC 7348** | **Partial** — VXLAN encap; EVPN control plane (not flood-and-learn). Same for all four | Same | Same | Same |
+| **RFC 7432** | **Align** — iBGP EVPN, spines as RR, NH = originating PE (D5) | **Align** — iBGP EVPN in-site and RR–RR; NH = D5 | **No** — eBGP overlay; NH rewritten off the PE onto the spine | **Partial** — NH = PE (good); overlay is eBGP, no RR (not the 7432 iBGP+RR pattern) |
+| **RFC 8365** | **Align** — NVEs on D5s; spines not in `vnet-1`; iBGP so no Option B NHS | **Align** — WAN is underlay eBGP + overlay iBGP, not EVPN ASBR NHS | **No** — SROS spine is an EVPN ASBR with NHS (RFC 8365 §10.2 anti-pattern) | **Partial** — NH kept (not Option B NHS); SROS is a GW/ASBR role, not a Clos spine |
+| **RFC 9014** | **No** — one EVPN domain across three sites (stretched fabric), not DC interconnect via GWs | **Partial** — three DCs / three Fabrics (9014-shaped); interconnect is RR–RR iBGP EVPN, not tenant GWs / RFC 9014 GW procedures | **No** — one fabric; spines as Option B-style transit, not GWs | **Partial** — closest to **GW/ASBR** interconnect (unique ASN, BL role); GWs are also the WAN core, not dedicated DCI GWs |
+| **RFC 9469** | **Partial** — D5s are NVEs, SROS are spines; extra spine–spine WAN/`c3`/`c4` is not a textbook Clos | **Align** (best) — per-site Clos; WAN is interconnect, not a third Clos stage | **No** — spines become overlay next-hops; Clos spines should be underlay IP only | **Partial** — D5 = leaf/NVE (good); **no spine tier**; leaf–BL Clos, not leaf–spine |
+| **RFC 7938** | **Partial** — unique D5 ASN, **one spine ASN for all six** (7938 Tier-1 rule); **No** on topology: spine–spine WAN/`c3`/`c4` (7938 assumes spines do not peer). Overlay iBGP is out of 7938’s scope (underlay-only RFC) | **Partial** — unique D5 ASN; **one spine ASN per site** (7938-like inside the pod; not one ASN for all Tier-1 in the universe). WAN eBGP between site spine ASNs is DCI, not 7938 Clos | **Partial** (underlay ASN only) — same shared spine ASN as Option 1. **No** for overlay (7938 is not EVPN). Spine–spine still Internal | **No** — no shared Tier-1 ASN; every SR-1 has its own ASN. That is GW numbering, the opposite of 7938 spines |
+
+### Where each option does not align (why)
+
+**All four vs RFC 7348 flood-and-learn:** None of them use it. Unknown unicast/BUM is not flooded on an underlay multicast tree for MAC learning. EDA EVPN advertises Type-2/Type-5; the underlay only routes to the VTEP `/32`. That is **intentional** (RFC 8365/9469). Alignment on 7348 is **encapsulation only**.
+
+**Option 1 vs RFC 9014:** Three locations are one Fabric, one overlay AS, every D5 peers all six RRs. RFC 9014 is how you **join separate DCs**. Option 1 is a **stretched Clos overlay**. It still matches 7432/8365 for EVPN next-hop. Spine–spine cables also break the 7938 “spines do not peer” assumption; shared ASN then makes those sessions Internal (which is how underlay crosses sites without an AS-path drop).
+
+**Option 2 vs RFC 9014 / 7938:** Best **multi-DC Clos** of the four (per-site fabric, local RR, WAN as interconnect). It is **not** a full RFC 9014 GW (no tenant GW MAC-VRF, no IRB at the DCI box). Per-site spine ASN is the right **pod** reading of 7938, not “one ASN for every spine on the planet.” WAN mesh + different site ASNs is eBGP DCI; path hunting is contained **inside** a site by the shared site spine ASN.
+
+**Option 3 vs 7432 / 8365 / 9469:** This is the misaligned design. RFC Clos spines are **not** EVPN PEs. RFC 8365 §10.2: an ASBR that **rewrites EVPN next-hop to itself** loses the originating PE (here: D5 VTEP). Lab result: Type-5 NH = spine `11.0.0.2`, spines not in `vnet-1`, cross-site FAIL. Shared spine ASN still matches 7938 **underlay** numbering; that RFC never asked spines to carry eBGP EVPN.
+
+**Option 4 vs RFC 7938 / 9469:** Works in the lab **for L3** because SR-1s are **not** Clos spines (unique ASN, borderleaf/GW template, eBGP overlay, VTEP kept). That **fights 7938** on purpose: unique ASN on the former spine layer **allows** paths through other SR-1s (weaker path-hunting control) and is how you number **GWs**, not Tier-1. RFC 9469’s spine layer is missing; D5–SR-1 is leaf–borderleaf. Unique ASN here is **not** SRL-style keep-NH (shared AS + EVPN NHS off); it is a different session/role model.
+
+**Option 4 L3 vs L2 (updated 2026-08-28):** The 2026-08-26 fail matrix is **L3** (`vnet-1` IRB unicast, Type-5 NH = D5 VTEP). A later **L2** pass (`vnet-l2`, in-site AllActive ESI) showed: remotes **do** install Type-1 for all three ESIs (`inter-as-vpn` re-advertises **EVI-RT** routes: T1/T2/T3). D5 Type-4 tables are **empty**. SROS BL RIB **has** both local PEs’ ES routes; the eBGP ASBR does **not** re-advertise **ES-import RT** to other EVPN neighbors (local pair or WAN). Same SR-1s **did** reflect Type-4 as Option 2 iBGP RRs. Cause is session role (ASBR vs RR), not “SROS cannot do Type-4” and not the EDA `spine` vs `borderleaf` name by itself. Relabeling `spine` while overlay stays eBGP (Option 3) is still an ASBR hop. Complete MH CP (local DF Type-4): Option **1** or **2**.
+
+**Closest RFC-shaped use of this hardware:** Option **2** (three Clos pods + interconnect) or Option **1** (one EVPN domain, iBGP, VTEP next-hop) — these also carry Type-1/4 for L2 MH. Option **4** is the RFC **9014/8365 GW** pattern for **L3** eBGP overlay. Option **3** is the one the EVPN RFCs warn against.
 
 ### Option 3 — one Fabric, eBGP UL + eBGP OL + Configlet (snapshot)
 
@@ -119,7 +164,7 @@ Canonical **Option 1 vs Option 2** difference table. Same Topology B wiring for 
 | Underlay | eBGP, BFD, unnumbered IPv6. All spines ASN **101**. Leaf–spine External; spine–spine same-AS **Internal** |
 | Overlay | eBGP EVPN (`overlayProtocol.protocol: EBGP`, group `bgpgroup-ebgp-3-site-bl-spine`, `l2VPNEVPN: true`). No iBGP RR. No Policy CR for keep-NH |
 | Type-5 next-hop | **Spine** `11.0.0.2`. Originating leaf-3 advertises VTEP **`11.0.0.9`**. Cross-site VNET unusable |
-| Dataplane fail matrix (Topo B) | **Did not pass.** Local same-site OK; every cross-site check FAIL at F0. See § **Topology B + Option 3** |
+| Dataplane fail matrix | **Did not pass.** Local same-site OK; every cross-site check FAIL at F0. See § **Option 3 fail-matrix retest** |
 | vs multi-fabric eBGP UL/OL | **Not this.** Option 3 is still **one** Fabric. Three-Fabric eBGP overlay was never applied |
 
 ### Option 3 Configlet trial (2026-08-26 evening)
@@ -152,12 +197,17 @@ Question: keep SROS as Fabric **spines**, but make **site-to-site spine peering 
 
 | Approach | What you get | Possible? |
 |----------|----------------|-----------|
-| One Fabric, `spines:` | One ASN for **all** spines (`{fabric}-spine`). Spine–spine stays Internal. | **No** Fabric knob for per-spine or per-site spine ASN |
-| Three Fabrics (Option 2 split) | One spine ASN **per site**. Intra-site `c3`/`c4` still Internal (pair shares the site ASN). Inter-site WAN ISLs are eBGP. Overlay in Option 2 was iBGP RR–RR, not eBGP EVPN on WAN | **Yes** for WAN eBGP underlay (already built). eBGP **overlay** on those WAN ISLs is a **new** design, untested. Intra-site pair still Internal |
-| Unique ASN per SR-1 while remaining `role=spine` | Same ASN model as Option 4 | **Not** from `spines:` allocation. Configlet `local-as` would fight Fabric-derived `allowed-peer-as` |
+| One Fabric, stock `spines:` | One ASN for **all** spines (`{fabric}-spine`). Spine–spine stays Internal. | **No** Fabric CR knob |
+| Gated Fabrics app (Talos swap) | Unique ASN per **SROS** spine when overlay is EBGP (`{fabric}-spine-{node}`). SRL spines and iBGP overlay keep shared ASN | **Yes**, surgical. Same ASN model as Option 4 while remaining `role=spine`. Unproven for NH |
+| Three Fabrics (Option 2 split) | One spine ASN **per site**. Intra-site `c3`/`c4` still Internal. Inter-site WAN ISLs are eBGP | **Yes** for WAN eBGP underlay. Intra-site pair still Internal |
+| Unique ASN via Configlet `local-as` | Fights Fabric-derived `allowed-peer-as` | **Do not** |
 | Drop spine role (Option 4) | Unique ASN per SROS, all SROS–SROS External | **Done.** Working eBGP overlay |
 
-Do **not** add a 4th Fabric. Do not Configlet `local-as` against a live Fabric. If this is tried, use three site Fabrics + eBGP EVPN on the existing WAN ISL group, and measure Type-5 NH **before** a fail matrix — expect the local spine to still NHS toward its D5s.
+Gogs `eda/apps` branch `app/fabrics.eda.nokia.com`: `fabrics/intents/fabric/bgp.py` `get_AS_for_node`. DefaultRouter eBGP-OL already sets `l2VPNEVPN.interASVPN: true` on **every** role — do not retune that. Do not add `next-hop-unchanged` to the SROS group renderer (Configlet already applied it). Gate: `node_os == sros` **and** `overlayProtocol == EBGP`. Typical SRL-spine Clos is untouched.
+
+Proof: private-catalog Fabrics on Talos (swappable with stock), Option 3 Fabric, measure Type-5 NH on a far D5 **before** a fail matrix. Expectation is still that local spine may NHS toward its D5s; unique ASN is the test, not a promised fix.
+
+Do **not** add a 4th Fabric. Do not Configlet `local-as` against a live Fabric.
 
 ### Option 4 — leaf + SROS-as-borderleaf, eBGP UL + eBGP OL (live)
 
@@ -165,14 +215,14 @@ Third-party pattern: no `spines:` in the Fabric. SRL = `leaf`, SROS = `borderlea
 
 | | **Option 4** (live) |
 |--|---------------------|
-| Status | Fabric `fabric-option4-bl-wan` Up, health 100. **Fail matrix passed.** |
+| Status | Fabric `fabric-option4-bl-wan` Up. **L3** fail matrix passed (2026-08-26). **L2** unicast A/A passed (2026-08-28): T1 yes, local T4 no (eBGP ASBR / ES-import RT). |
 | YAML | `clab/fabric-option4-bl-wan.yaml` + `scripts/eda-label-option4-wan.sh` + `scripts/eda-apply-option4.sh` |
 | Nodes | D5 `eda.nokia.com/role=leaf`. SR-1 `eda.nokia.com/role=wan` (Fabric `borderLeafs`). `status.spineNodes: []` |
 | Links | 24 `wanEdge` + 18 `wanCore` TopoLinks. Interface CRs labeled to match |
 | Underlay | eBGP, BFD, unnumbered IPv6. **Unique ASN per SROS** (101/102/105/106/109/110). BL–BL is External eBGP |
 | Overlay | eBGP EVPN on group `bgpgroup-ebgp-fabric-option4-bl-wan`. 84/84 Established. No iBGP RR. No Configlet |
 | Type-5 next-hop | **D5 VTEP** (leaf-3 `11.0.0.3` for `172.16.12.0/24`; leaf-2 `11.0.0.1` for `172.16.11.0/24`) |
-| Dataplane fail matrix (Topo B) | **Passed** — same outcomes as Option 1/2. See § **Topology B + Option 4** |
+| Dataplane fail matrix | **L3 passed** — same ping outcomes as Option 1/2. See § **Option 4 fail-matrix retest**. Not an L2/ESI MH suite |
 
 **What else changes vs spine (live dump 2026-08-26, spine-1 + leaf-1):** not only ASN.
 
@@ -213,7 +263,7 @@ So: you cannot enforce “always insert from local RR” on Option 1. That is th
 ### Option 2 — decisions (do these in order)
 
 **1. Split the Fabric, not the VNET (yet).**  
-Three Fabrics so RR selectors can be per-site. Keep Topology B wiring. Add TopoNode labels `eda.nokia.com/site=site-1|site-2|site-3` (role stays `borderleaf` / `spine`). Each Fabric: local spines = RR, local D5s = RR clients, overlay iBGP **65500** (same AS everywhere so later spine–spine EVPN is iBGP, not eBGP with NH rewrite).
+Three Fabrics so RR selectors can be per-site. Keep this wiring. Add TopoNode labels `eda.nokia.com/site=site-1|site-2|site-3` (role stays `borderleaf` / `spine`). Each Fabric: local spines = RR, local D5s = RR clients, overlay iBGP **65500** (same AS everywhere so later spine–spine EVPN is iBGP, not eBGP with NH rewrite).
 
 **2. Unique cluster ID per site.**  
 e.g. site-1 `10.0.0.1`, site-2 `10.0.0.2`, site-3 `10.0.0.3`. Same cluster on two RRs that peer each other → cluster-list loop, remote EVPN dropped. Intra-site both spines **share** that site’s cluster (normal anycast-RR pair).
@@ -240,13 +290,13 @@ RR–RR is **non-client** iBGP (mesh of RRs). Each RR reflects **its clients’*
 **6. One EVPN domain — no RIC.**  
 **Design choice:** this lab does **not** use DCI / RouterInterconnect. Remotes learn EVPN over spine–spine iBGP; keep one `vnet-1` (one L3 VNI, three BDs). If EDA later objects to a VN spanning three Fabrics, that is a platform constraint to work through in EVPN, not a reason to add RIC.
 
-**7. Measured 2026-08-26:** leaf iBGP neighbor count **2** (not 6); 24 RR–RR Established; F0 c1↔c3 / c1↔c5 / c3↔c5 OK. Topology B fail matrix **retested on Option 2** — same outcomes as Option 1 (F2iso AllActive isolate, F2iso-edge all OK). `vnet-1` **Degraded** is a known EDA issue with **A/S (SingleActive) LAG** (standby member subinterface); dataplane OK. Fix in **EDA 26.8.1**. Remote-RR kill not injected.
+**7. Measured 2026-08-26:** leaf iBGP neighbor count **2** (not 6); 24 RR–RR Established; F0 c1↔c3 / c1↔c5 / c3↔c5 OK. Fail matrix **retested on Option 2** — same outcomes as Option 1 (F2iso AllActive isolate, F2iso-edge all OK). `vnet-1` **Degraded** is a known EDA issue with **A/S (SingleActive) LAG** (standby member subinterface); dataplane OK. Fix in **EDA 26.8.1**. Remote-RR kill not injected.
 
-**Out of scope for Option 2:** edge-shutdown-on-isolate workflow; SROS WAN `ip link` caveat; changing Topology B cables; **RIC / RT stitch**.
+**Out of scope for Option 2:** edge-shutdown-on-isolate workflow; SROS WAN `ip link` caveat; changing the cables; **RIC / RT stitch**.
 
-## Failure catalog — Topology A (single-uplink / single-home)
+## Previous single-uplink snapshot (not in use)
 
-Do not treat as fixed. This is the **previous** wiring: one leaf–spine cable per local spine, one intra-site `c3`, single-homed clients. Same Fabric object as Topology B.
+Do not treat as fixed. This is the **previous** wiring: one leaf–spine cable per local spine, one intra-site `c3`, single-homed clients. Same Fabric object as the live topology. Not a second design option.
 
 **Status (2026-08-26 BFD full retest):** Live Fabric has underlay BFD. Numbers below are this pass only (20s settle, restore between cases). Pre-BFD rows are superseded.
 
@@ -437,18 +487,18 @@ All six spines are EVPN RRs (`11.0.0.1`–`.6`). Each D5 iBGP-peers **every** RR
 | ID | Status | What remains |
 |----|--------|----------------|
 | F1 / F3 | **OK** | — |
-| F2 | **OK for anycast GW**; host 11.1 dies | Dual-home: shut **edge** on the isolated D5 until it rejoins (Topology B F2iso-edge) |
+| F2 | **OK for anycast GW**; host 11.1 dies | Dual-home: shut **edge** on the isolated D5 until it rejoins (live F2iso-edge) |
 | F4–F6 | Pings OK; **WAN/c3 not proven down on SROS** | Retest with SROS `shutdown` / stop if you need WAN certainty |
 | F7 | Local spine-1 loss **OK**; RR still up | Hard RR down = stop SR-1 |
-| Clients | Dual-home live (c1/c5 AA LACP, c3 SA static) | Retested as Topology B (2026-08-26). |
+| Clients | Dual-home live (c1/c5 AA LACP, c3 SA static) | Retested on the live topology (2026-08-26). |
 
 ---
 
-## Topology B — extra uplinks + ESI LAG (still one Fabric)
+## Lab topology — extra uplinks + ESI LAG
 
-**Different CLAB wiring, same EDA Fabric.** Not three Fabrics and not a DCI stitch. Overlay is still iBGP AS **65500**, cluster **10.0.0.1**, all six spines as RR. VNET is still one `vnet-1`. What changed is cables and how hosts attach.
+**This is the lab wiring.** Overlay options reuse these cables. Overlay is still iBGP AS **65500**, cluster **10.0.0.1**, all six spines as RR (Option 1 snapshot). VNET is still one `vnet-1`. What changed from the archived single-uplink snapshot is cables and how hosts attach.
 
-| Item | Topology A (catalog above) | Topology B (this section; **live**) |
+| Item | Previous snapshot (catalog above) | Lab topology (this section; **live**) |
 |------|----------------------------|-------------------------------------|
 | Fabric CR | `3-site-bl-spine` eBGP UL + iBGP OL + BFD | **same object** |
 | D5 uplinks | 2 per D5 (`e1-1` spine-1, `e1-2` spine-2) | **4 per D5** (`e1-1`+`e1-3` spine-1, `e1-2`+`e1-4` spine-2) |
@@ -459,17 +509,17 @@ All six spines are EVPN RRs (`11.0.0.1`–`.6`). Each D5 iBGP-peers **every** RR
 | c5 `172.16.13.1` | single-home leaf-5 `e1-5` | AllActive LACP `lag-client-5-site-3` |
 | c2 / c4 / c6 | single-home even-leaf `e1-5` | unchanged |
 
-**When tested:** 2026-08-26, 20s settle, restore between cases, ping 3×2s. Same nine-check matrix as Topology A. Leaf-1 had **four** ISL eBGP (BFD UP on `ethernet-1/1`…`1/4`). Injection still `ip link set <veth> down` inside the node.
+**When tested:** 2026-08-26, 20s settle, restore between cases, ping 3×2s. Same nine-check matrix as the previous snapshot. Leaf-1 had **four** ISL eBGP (BFD UP on `ethernet-1/1`…`1/4`). Injection still `ip link set <veth> down` inside the node.
 
 **Proof of injection (this pass)**
 
 - **SRL** (F1, F2, F2iso, F3, F7, F9): `ip link` **DOWN** on the D5. F1 dropped 4→3 eBGP; F2 dropped to 2 eBGP (`e1-3`/`e1-4` still Established); F2iso left **no** underlay eBGP on leaf-1.
-- **SROS** (F4, F5, F6): Linux **DOWN** on the injected SR-1 veth; **peer SROS stayed UP** (F5/F6 `spine-3 c5` / `spine-5 c7` still UP). Same srsim caveat as Topology A.
+- **SROS** (F4, F5, F6): Linux **DOWN** on the injected SR-1 veth; **peer SROS stayed UP** (F5/F6 `spine-3 c5` / `spine-5 c7` still UP). Same srsim caveat as the previous snapshot.
 - **F9 / F2iso-edge:** leaf-1 `e1-5` DOWN; c1 bond eth1 **down**, eth2 **up**.
 - **F10:** client-3 eth1 DOWN; Active Slave **eth2**.
 - **F2iso-edge follow-up (2026-08-26):** isolate with edge still UP = host ECMP FAIL. Shut `e1-5` until fabric rejoins = all nine OK. Restore uplinks first, then edge.
 
-### Topology B result table
+### Lab topology result table
 
 | ID | Faults | c1 GW | c1→c2 | c1→12.254 | c1→c3 | c1→13.254 | c1→c5 | c3→c1 | c3→11.254 | c5→c1 | Status |
 |----|--------|-------|-------|-----------|-------|-----------|-------|-------|-----------|-------|--------|
@@ -488,11 +538,11 @@ All six spines are EVPN RRs (`11.0.0.1`–`.6`). Each D5 iBGP-peers **every** RR
 | F10 | client-3 eth1 (SA primary) | OK | OK | OK | OK | OK | OK | OK | OK | OK | **OK** (slave → eth2) |
 | F11 | final restore | OK | OK | OK | OK | OK | OK | OK | OK | OK | **OK** |
 
-### Comparison with Topology A (final BFD results)
+### Comparison with previous single-uplink snapshot (final BFD results)
 
-Previous column is the 2026-08-26 BFD retest on **single-uplink / single-home** (table in Topology A). New column is this pass. Same check set; F2iso / F2iso-edge / F9 / F10 exist only on B.
+Previous column is the 2026-08-26 BFD retest on **single-uplink / single-home** (table in the archived snapshot). New column is this pass. Same check set; F2iso / F2iso-edge / F9 / F10 exist only on the live topology.
 
-| ID | What was pulled | Topology A (BFD, single-uplink) | Topology B (extra uplinks + ESI LAG) |
+| ID | What was pulled | Previous snapshot (BFD, single-uplink) | Lab topology (extra uplinks + ESI LAG) |
 |----|-----------------|---------------------------------|--------------------------------------|
 | F0 | none | all nine **OK** | all nine **OK** |
 | F1 | leaf-1 `e1-1` | all nine **OK** (BFD stripped stale NH) | all nine **OK** (3 of 4 uplinks left, including a second cable to the same spine) |
@@ -514,7 +564,7 @@ Previous column is the 2026-08-26 BFD retest on **single-uplink / single-home** 
 
 **Still open (certain):** F4–F6 WAN/c3 unverified on SROS (`shutdown` / `docker stop`). Hard RR death not tested. Edge shutdown on isolate is **manual** until a workflow automates it (do not treat as a remaining overlay bug).
 
-### F2 vs F2iso vs F9 (Topology B)
+### F2 vs F2iso vs F9 (lab topology)
 
 | Case | Fabric on leaf-1 | c1 LAG members | c1 sourced pings | Remote → 11.1 | Remote → 11.254 |
 |------|------------------|----------------|------------------|---------------|-----------------|
@@ -528,9 +578,9 @@ Previous column is the 2026-08-26 BFD retest on **single-uplink / single-home** 
 
 **Upstream vs remote during F2iso (edge still UP, captured 2026-08-26):** Remotes do **not** overlay-ECMP to isolated leaf-1 (VTEP has no underlay). `c3→11.254` OK via leaf-2. `c3→c1` is **not** a dead-VTEP hash: leaf-2 ARPs for `11.1` on eth2, c1’s ARP **reply goes out eth1** (isolated leaf), leaf-2 never learns `11.1` (ARP table had c2 only), then `11.254` returns Destination Host Unreachable. No ICMP echo reached c1 on either slave. Shutting the edge forces ARP/LACP onto leaf-2 and both directions recover. Lab left healthy.
 
-## Topology B + Option 2 (three Fabrics) — 2026-08-26 retest
+## Option 2 fail-matrix retest (three Fabrics) — 2026-08-26
 
-Same cables, same ESI LAG, **same injections** as the Option 1 Topology B table above. Overlay is now three site Fabrics + WAN `isl=wan-interSwitch` eBGP + 24 RR–RR iBGP EVPN. Leaf iBGP stayed **2** (local spines) through the run. `vnet-1` Degraded = known A/S LAG issue (EDA 26.8.1).
+Same cables, same ESI LAG, **same injections** as the Option 1 lab-topology table above. Overlay is now three site Fabrics + WAN `isl=wan-interSwitch` eBGP + 24 RR–RR iBGP EVPN. Leaf iBGP stayed **2** (local spines) through the run. `vnet-1` Degraded = known A/S LAG issue (EDA 26.8.1).
 
 **When tested:** 2026-08-26 13:49–14:04 local, 20s settle, `scripts/eda-fail-matrix-extra.sh` then F2iso-edge follow-up. Lab restored (F0 OK, leaf-1 `e1-1`/`e1-5` UP).
 
@@ -549,7 +599,7 @@ Same cables, same ESI LAG, **same injections** as the Option 1 Topology B table 
 
 **Verdict:** Option 2 is **not different** from Option 1 on this dataplane matrix. Isolate/AllActive behaviour is the host LAG, not which RR the leaf peers. Overlay control-plane (local RR only) does not change F0–F11 ping outcomes. Remote-RR kill (Option 2-specific) still not injected.
 
-## Topology B + Option 3 (one Fabric eBGP UL+OL + Configlet) — 2026-08-26
+## Option 3 fail-matrix retest (one Fabric eBGP UL+OL + Configlet) — 2026-08-26
 
 **Live again 2026-08-26 evening** (restored from Option 4) with a second Configlet trial — see § **Option 3 Configlet trial**. First pass used only `sros-evpn-nh-unchanged`. Confirmed before that first run: Fabric `3-site-bl-spine` OL=EBGP UL=EBGP **Up**; Configlet `sros-evpn-nh-unchanged` endpoints = all six spines; group `bgpgroup-ebgp-3-site-bl-spine` Up; leaf-1 **4** eBGP Established + BFD UP on `ethernet-1/1`…`1/4`; c1 LACP both slaves up; c3 active-backup eth1.
 
@@ -572,7 +622,7 @@ Same cables, same ESI LAG, **same injections** as the Option 1 Topology B table 
 
 **Verdict:** Option 3 **did not pass**. The suite is dominated by the F0 overlay bug (SROS EVPN NH = spine). Same-site dataplane and access LAG failover still work. F2iso still shows AllActive hashing onto an isolated D5; shutting `e1-5` recovers **local** c1→c2, not cross-site. Configlet + spine-role eBGP overlay is **not** equivalent to Option 1/2. **Option 4** (SROS as borderleaf, unique ASN) is the working eBGP UL/OL design.
 
-## Topology B + Option 4 (leaf + SROS borderleaf, eBGP UL+OL) — 2026-08-26
+## Option 4 fail-matrix retest (leaf + SROS borderleaf, eBGP UL+OL) — 2026-08-26
 
 **Live (2026-08-26 17:08 re-apply after Option 3 Configlet trial).** Fabric `fabric-option4-bl-wan` OL=EBGP UL=EBGP **Up**. No Configlet. D5s `role=leaf`, SR-1s `role=wan` / Fabric borderleafs. 24 wanEdge + 18 wanCore. Group `bgpgroup-ebgp-fabric-option4-bl-wan` Up. Unique SROS ASNs (101/102/105/106/109/110). Type-5 NH = D5 VTEP (`11.0.0.3` for `172.16.12.0/24`). `vnet-1` **Up**. F0 all OK. Fail matrix 17:11–17:25 **passed** (F2iso-edge all OK; F11 two c1↔c3 FAIL then final F0 all OK — same settle as first Option 4 pass).
 
@@ -591,4 +641,4 @@ Same cables, same ESI LAG, **same injections** as the Option 1 Topology B table 
 | F10 | OK | **OK** (c3 active → eth2) |
 | F11 | OK | two c1↔c3 FAIL (settle after F10 restore); **final F0 all OK** |
 
-**Verdict:** Option 4 **passed**. Same dataplane as Option 1/2 on Topology B. The third-party claim holds in this lab: putting SROS in the Fabric **borderleaf** role (not spine), with `wanEdge`/`wanCore` ISLs, keeps Type-5 NH on the D5 VTEP under eBGP overlay. No Policy CR and no Configlet. Isolate/AllActive is still the host LAG (F2iso-edge).
+**Verdict:** Option 4 **passed as L3** (2026-08-26). Same IRB unicast dataplane as Option 1/2. Borderleaf role + unique ASN keeps Type-5 NH on the D5 VTEP under eBGP overlay. **L2 unicast AllActive also works** (2026-08-28): Type-1 aliasing, stretched BD ping 0% loss. **Local Type-4 DF does not:** eBGP ASBR does not re-advertise ES-import RT (same boxes reflected T4 as Option 2 iBGP RRs). Isolate/AllActive F2iso-edge is still the host LAG. Complete MH CP: Option 1 or 2.

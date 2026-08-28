@@ -1,0 +1,21 @@
+apiVersion: protocols.eda.nokia.com/v2
+kind: DefaultBGPGroup
+metadata:
+  name: bgpgroup-ibgp-evpn-rr-rr
+  namespace: clab-3-site-bl-spine
+spec:
+  bfd: true
+  client: false
+  ipv4Unicast:
+    enabled: false
+  ipv6Unicast:
+    enabled: false
+  l2VPNEVPN:
+    enabled: true
+  localAS:
+    autonomousSystem: 65500
+  peerAS:
+    autonomousSystem: 65500
+  timers:
+    holdTimeSeconds: 9
+    keepAliveSeconds: 3

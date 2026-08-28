@@ -1,0 +1,76 @@
+# Cross-site ESI experiment (CP only). Do not treat as production.
+# lag-client-1 members: leaf-1-site-1 + leaf-3-site-2 (stretched ES).
+# lag-client-3 left single-homed on leaf-4 so leaf-3 e1-5 is free.
+# Restore: apply clab/edge-mh-lags.yaml (and recreate leaf-2 e1-6 as member).
+---
+apiVersion: interfaces.eda.nokia.com/v1
+kind: Interface
+metadata:
+  name: lag-client-3-site-2
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/role: edge
+    eda.nokia.com/vnet-l2: vlan-bd-l2
+spec:
+  description: EXPERIMENT single-home leaf-4 — leaf-3 e1-5 moved to stretched lag-client-1
+  enabled: true
+  encapType: Null
+  ethernet:
+    stormControl:
+      enabled: false
+  lldp: true
+  type: LAG
+  lag:
+    type: LACP
+    minLinks: 1
+    multihoming:
+      mode: AllActive
+      preferredActiveNode: leaf-4-site-2
+      revertive: true
+    lacp:
+      mode: Active
+      interval: Fast
+      systemPriority: 32768
+  members:
+    - enabled: true
+      interface: ethernet-1-6
+      lacpPortPriority: 32768
+      node: leaf-4-site-2
+---
+apiVersion: interfaces.eda.nokia.com/v1
+kind: Interface
+metadata:
+  name: lag-client-1-site-1
+  namespace: clab-3-site-bl-spine
+  labels:
+    eda.nokia.com/role: edge
+    eda.nokia.com/vnet-l2: vlan-bd-l2
+spec:
+  description: EXPERIMENT stretched ES — leaf-1 e1-5 + leaf-3 e1-5
+  enabled: true
+  encapType: Null
+  ethernet:
+    stormControl:
+      enabled: false
+  lldp: true
+  type: LAG
+  lag:
+    type: LACP
+    minLinks: 1
+    multihoming:
+      mode: AllActive
+      preferredActiveNode: leaf-1-site-1
+      revertive: true
+    lacp:
+      mode: Active
+      interval: Fast
+      systemPriority: 32768
+  members:
+    - enabled: true
+      interface: ethernet-1-5
+      lacpPortPriority: 32768
+      node: leaf-1-site-1
+    - enabled: true
+      interface: ethernet-1-5
+      lacpPortPriority: 32768
+      node: leaf-3-site-2

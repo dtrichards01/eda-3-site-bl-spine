@@ -2,7 +2,10 @@
 # eda.nokia.com/isl=wan-interSwitch. No EVPN here.
 # Site Fabrics do not select this label (far-end spine is in another Fabric).
 # ISL intent derives DefaultInterface + DefaultBGPPeer via bgp.bgpGroup.
-# ASNs from fabric-site-* spine allocation: s1=105 s2=101 s3=103
+# ASNs in this file are PLACEHOLDERS. eda-apply-option2.sh runs
+# scripts/eda-sync-wan-isl-asns.py which overwrites localInterfaceAS /
+# remoteInterfaceAS from live Fabric.status.spineNodes.underlayAutonomousSystem
+# (asn-pool reallocates every Fabric create — do not reuse a previous rebuild).
 apiVersion: fabrics.eda.nokia.com/v1
 kind: ISL
 metadata:
@@ -26,8 +29,8 @@ spec:
   bgp:
     enabled: true
     bgpGroup: bgpgroup-ebgp-wan-interswitch
-    localInterfaceAS: 105
-    remoteInterfaceAS: 101
+    localInterfaceAS: 101
+    remoteInterfaceAS: 104
     afiSAFIs:
       - ipv4unicast
       - ipv6unicast
@@ -55,8 +58,8 @@ spec:
   bgp:
     enabled: true
     bgpGroup: bgpgroup-ebgp-wan-interswitch
-    localInterfaceAS: 105
-    remoteInterfaceAS: 101
+    localInterfaceAS: 101
+    remoteInterfaceAS: 104
     afiSAFIs:
       - ipv4unicast
       - ipv6unicast
@@ -84,8 +87,8 @@ spec:
   bgp:
     enabled: true
     bgpGroup: bgpgroup-ebgp-wan-interswitch
-    localInterfaceAS: 105
-    remoteInterfaceAS: 103
+    localInterfaceAS: 101
+    remoteInterfaceAS: 106
     afiSAFIs:
       - ipv4unicast
       - ipv6unicast
@@ -113,8 +116,8 @@ spec:
   bgp:
     enabled: true
     bgpGroup: bgpgroup-ebgp-wan-interswitch
-    localInterfaceAS: 105
-    remoteInterfaceAS: 103
+    localInterfaceAS: 101
+    remoteInterfaceAS: 106
     afiSAFIs:
       - ipv4unicast
       - ipv6unicast
@@ -142,8 +145,8 @@ spec:
   bgp:
     enabled: true
     bgpGroup: bgpgroup-ebgp-wan-interswitch
-    localInterfaceAS: 105
-    remoteInterfaceAS: 101
+    localInterfaceAS: 101
+    remoteInterfaceAS: 104
     afiSAFIs:
       - ipv4unicast
       - ipv6unicast
@@ -171,8 +174,8 @@ spec:
   bgp:
     enabled: true
     bgpGroup: bgpgroup-ebgp-wan-interswitch
-    localInterfaceAS: 105
-    remoteInterfaceAS: 101
+    localInterfaceAS: 101
+    remoteInterfaceAS: 104
     afiSAFIs:
       - ipv4unicast
       - ipv6unicast
@@ -200,8 +203,8 @@ spec:
   bgp:
     enabled: true
     bgpGroup: bgpgroup-ebgp-wan-interswitch
-    localInterfaceAS: 105
-    remoteInterfaceAS: 103
+    localInterfaceAS: 101
+    remoteInterfaceAS: 106
     afiSAFIs:
       - ipv4unicast
       - ipv6unicast
@@ -229,8 +232,8 @@ spec:
   bgp:
     enabled: true
     bgpGroup: bgpgroup-ebgp-wan-interswitch
-    localInterfaceAS: 105
-    remoteInterfaceAS: 103
+    localInterfaceAS: 101
+    remoteInterfaceAS: 106
     afiSAFIs:
       - ipv4unicast
       - ipv6unicast
@@ -258,8 +261,8 @@ spec:
   bgp:
     enabled: true
     bgpGroup: bgpgroup-ebgp-wan-interswitch
-    localInterfaceAS: 101
-    remoteInterfaceAS: 103
+    localInterfaceAS: 104
+    remoteInterfaceAS: 106
     afiSAFIs:
       - ipv4unicast
       - ipv6unicast
@@ -287,8 +290,8 @@ spec:
   bgp:
     enabled: true
     bgpGroup: bgpgroup-ebgp-wan-interswitch
-    localInterfaceAS: 101
-    remoteInterfaceAS: 103
+    localInterfaceAS: 104
+    remoteInterfaceAS: 106
     afiSAFIs:
       - ipv4unicast
       - ipv6unicast
@@ -316,8 +319,8 @@ spec:
   bgp:
     enabled: true
     bgpGroup: bgpgroup-ebgp-wan-interswitch
-    localInterfaceAS: 101
-    remoteInterfaceAS: 103
+    localInterfaceAS: 104
+    remoteInterfaceAS: 106
     afiSAFIs:
       - ipv4unicast
       - ipv6unicast
@@ -345,8 +348,8 @@ spec:
   bgp:
     enabled: true
     bgpGroup: bgpgroup-ebgp-wan-interswitch
-    localInterfaceAS: 101
-    remoteInterfaceAS: 103
+    localInterfaceAS: 104
+    remoteInterfaceAS: 106
     afiSAFIs:
       - ipv4unicast
       - ipv6unicast

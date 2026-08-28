@@ -1,0 +1,6 @@
+spec:
+  overlayProtocol:
+    bgp:
+      timers:
+        keepAliveSeconds: 3
+        holdTimeSeconds: 9

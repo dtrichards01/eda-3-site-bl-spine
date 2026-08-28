@@ -7,6 +7,7 @@ metadata:
   name: bgpgroup-ibgp-evpn-rr-rr
   namespace: clab-3-site-bl-spine
 spec:
+  bfd: true
   client: false
   ipv4Unicast:
     enabled: false
@@ -18,6 +19,9 @@ spec:
     autonomousSystem: 65500
   peerAS:
     autonomousSystem: 65500
+  timers:
+    keepAliveSeconds: 3
+    holdTimeSeconds: 9
 
 ---
 apiVersion: protocols.eda.nokia.com/v2

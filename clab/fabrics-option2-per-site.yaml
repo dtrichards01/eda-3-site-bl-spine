@@ -53,6 +53,9 @@ spec:
         - eda.nokia.com/role=spine,eda.nokia.com/site=site-1
       rrClientNodeSelectors:
         - eda.nokia.com/role=borderleaf,eda.nokia.com/site=site-1
+      timers:
+        keepAliveSeconds: 3
+        holdTimeSeconds: 9
 ---
 apiVersion: fabrics.eda.nokia.com/v1
 kind: Fabric
@@ -92,6 +95,9 @@ spec:
         - eda.nokia.com/role=spine,eda.nokia.com/site=site-2
       rrClientNodeSelectors:
         - eda.nokia.com/role=borderleaf,eda.nokia.com/site=site-2
+      timers:
+        keepAliveSeconds: 3
+        holdTimeSeconds: 9
 ---
 apiVersion: fabrics.eda.nokia.com/v1
 kind: Fabric
@@ -131,3 +137,6 @@ spec:
         - eda.nokia.com/role=spine,eda.nokia.com/site=site-3
       rrClientNodeSelectors:
         - eda.nokia.com/role=borderleaf,eda.nokia.com/site=site-3
+      timers:
+        keepAliveSeconds: 3
+        holdTimeSeconds: 9
