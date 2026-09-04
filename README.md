@@ -1,6 +1,6 @@
 # 3-site BL / spine
 
-Three DC sites interconnected at the **spine layer** (not a NetBox lab).
+**Do not confuse** these **3-site fabric options 1–4** with Talos SRL **WAN IGP option 1 (OSPF+LDP) vs option 2 (ISIS+SR-ISIS)**. That switch lives in [`eda-dci-lab/docs/DCI-OPTIONS.md`](https://github.com/dtrichards01/eda-dci-lab/blob/main/docs/DCI-OPTIONS.md).
 
 Each site: two 7220 IXR-D5 borderleafs + two SR-1 spines. Sites peer over a full 2×2 spine–spine mesh.
 
