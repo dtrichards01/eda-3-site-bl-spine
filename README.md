@@ -1,6 +1,13 @@
 # 3-site BL / spine
 
-**Do not confuse** these **3-site fabric options 1–4** with Talos SRL **WAN IGP option 1 (OSPF+LDP) vs option 2 (ISIS+SR-ISIS)**. That switch lives in [`eda-dci-lab/docs/DCI-OPTIONS.md`](https://github.com/dtrichards01/eda-dci-lab/blob/main/docs/DCI-OPTIONS.md).
+**Do not confuse** these **3-site fabric options 1–4** with Talos SRL **WAN IGP option 1 (OSPF+LDP) vs option 2 (ISIS+SR-ISIS)**. That switch lives in [`eda-dci-lab/docs/DCI-OPTIONS.md`](https://github.com/dtrichards01/eda-dci-lab/blob/main/docs/DCI-OPTIONS.md) (also the **use-case catalog** for all DCI labs).
+
+| Fabric option | Overlay | L3 | L2 MH | Live |
+|---------------|---------|----|-------|------|
+| 1 | iBGP overlay | passed | — | snapshot |
+| 2 | iBGP RR–RR | **passed** | **passed** | snapshot |
+| 3 | eBGP, SROS **spine** | **failed** (NHS) | — | do not retry |
+| **4** | eBGP, D5=`leaf`, SROS=`wan` BL | L3 passed | L2 A/A T1 yes; **local T4 no** (ASBR) | **yes** (`vnet-l2`) |
 
 Each site: two 7220 IXR-D5 borderleafs + two SR-1 spines. Sites peer over a full 2×2 spine–spine mesh.
 
