@@ -19,7 +19,7 @@ Each site: two 7220 IXR-D5 borderleafs + two SR-1 spines. Sites peer over a full
 |------|------|
 | `clab/clab-3-site-bl-spine-add-uplinks-add-dual-homes-hosts.yaml` | **Live** CLAB: extra uplinks, `c3`+`c4`, dual-home c1/c3/c5 |
 | `clab/clab-3-site-bl-spine.yaml` | Previous single-uplink / single-home snapshot |
-| `clab/edge-mh-lags.yaml` | ESI LAG: c1/c5 AllActive LACP; c3 SingleActive Static |
+| `clab/edge-mh-lags.yaml` | ESI LAG: c1/c5 AllActive LACP; c3 SingleActive Static. **Anycast VTEP** needs AllActive **LAG across two D5s** + MAC-VRF `vtep.mode: Anycast` (**SRL only**, not enabled live). Not a dual-homed host. Live Option 4 is **L2 `vnet-l2`** — `advertise-ifl-host-ad-routes` **not needed**. L3 IRB on those AllActive LAGs would need an **SRL** Configlet on the D5s (pattern: `eda-dci-lab/services/mh/anycast-macvrf-test/06-configlet-ifl-host-ad.yaml`), **not** the SROS spine Configlets in this repo. Canonical: `~/.cursor/skills/eda-dci/reference.md`. |
 | `clab/fabric-option4-bl-wan.yaml` | **Live** Option 4: D5=`leaf`, SROS=`wan` borderleaf, eBGP UL+OL. **L3** fail matrix **passed**; this pass is **L2 `vnet-l2`** |
 | `clab/vnet-l2-mh-3-site.yaml` | Stretched L2 BD `vnet-l2` (live this pass; `vnet-1` deleted) |
 | `scripts/eda-label-option4-wan.sh` | Option 4 labels: D5 `leaf`, SR-1 `wan`, ISLs `wanEdge`/`wanCore` |
